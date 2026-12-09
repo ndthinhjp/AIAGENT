@@ -41,6 +41,40 @@ func _ready() -> void:
 	hitbox.position = Vector2(0, -physics_config.hitbox_size.y * 0.5)
 	area_entered.connect(_on_area_entered)
 	_setup_particles()
+	apply_skin(SaveManager.get_selected_skin())
+
+
+## Cosmetic only: body look + trail style. Never changes physics or hitbox.
+func apply_skin(id: String) -> void:
+	view.apply_skin(id)
+	var sk := SkinCatalog.get_skin(id)
+	var kind := String(sk.get("trail", "dots"))
+	var c := view.body_color
+	var g := Gradient.new()
+	trail.texture = DrawKit.sparkle_texture() if kind in ["stars", "sparkles"] else DrawKit.soft_circle_texture()
+	match kind:
+		"rainbow":
+			g.set_color(0, Color("#ff5f7e", 0.85))
+			g.add_point(0.25, Color("#ffd23f", 0.8))
+			g.add_point(0.5, Color("#4ddba6", 0.7))
+			g.add_point(0.75, Color("#4fc3ff", 0.5))
+			g.set_color(g.get_point_count() - 1, Color("#9466ff", 0.0))
+		"stars", "sparkles":
+			g.set_color(0, Color("#fff6c2", 0.95))
+			g.set_color(1, Color(c.lightened(0.3), 0.0))
+		"hearts":
+			g.set_color(0, Color("#ff6fa8", 0.85))
+			g.set_color(1, Color("#ffb3d4", 0.0))
+		"bubbles":
+			g.set_color(0, Color(1, 1, 1, 0.7))
+			g.set_color(1, Color(c.lightened(0.5), 0.0))
+		"notes":
+			g.set_color(0, Color("#3a2357", 0.6))
+			g.set_color(1, Color(c, 0.0))
+		_:
+			g.set_color(0, Color(c.lightened(0.4), 0.75))
+			g.set_color(1, Color(c, 0.0))
+	trail.color_ramp = g
 
 
 func _setup_particles() -> void:

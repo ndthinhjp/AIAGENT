@@ -14,6 +14,18 @@ var art: Node2D
 var _shapes: Array[CollisionShape2D] = []
 var _appeared := false
 var _time := 0.0
+## Dynamic hazards: player x on screen (set by LevelGenerator) and the player's
+## position relative to this pattern's start (s), as used by ObstacleCatalog.
+var dynamic := false
+var player_x := 260.0
+var s_rel := -100000.0
+
+## World-specific hazard palette (set from worlds.json by Game): keys a, b, c, base, accent.
+static var theme := {}
+
+
+static func tc(key: String, fallback: Color) -> Color:
+	return Color(theme[key]) if theme.has(key) else fallback
 
 
 func _init() -> void:
@@ -33,6 +45,8 @@ func configure(it: Dictionary, ground: float) -> void:
 	ground_y = ground
 	extra_speed = ObstacleCatalog.extra_speed(it)
 	width = ObstacleCatalog.width(it)
+	dynamic = ObstacleCatalog.is_dynamic(it)
+	s_rel = -100000.0
 	_apply_hitboxes(ObstacleCatalog.hitboxes(it))
 	_appeared = false
 	_time = 0.0
@@ -52,7 +66,8 @@ func _apply_hitboxes(boxes: Array) -> void:
 			cs = CollisionShape2D.new()
 			add_child(cs)
 			_shapes.append(cs)
-		cs.set_deferred("disabled", false)
+		if cs.disabled:
+			cs.set_deferred("disabled", false)
 		var hb: Dictionary = boxes[i]
 		match String(hb.kind):
 			"rect":
@@ -81,12 +96,17 @@ func _apply_hitboxes(boxes: Array) -> void:
 				cs.shape = shape
 				cs.position = Vector2.ZERO
 	for i in range(boxes.size(), _shapes.size()):
-		_shapes[i].set_deferred("disabled", true)
+		if not _shapes[i].disabled:
+			_shapes[i].set_deferred("disabled", true)
 
 
 ## Called every physics frame by the LevelGenerator.
 func tick(delta: float, speed: float, view_width: float) -> void:
 	_time += delta
+	if dynamic:
+		s_rel = player_x - (position.x - float(item.x))
+		_apply_hitboxes(ObstacleCatalog.hitboxes_at(item, s_rel))
+		art.queue_redraw()
 	if not _appeared and position.x < view_width + 40.0:
 		_appeared = true
 		_on_appear()

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0] – 2026-12-09 — Phase 3: Content & Progression
+
+### Added
+- **4 new obstacle types** (8 obstacle categories in total): moving wall (rises/sinks, candy-cane hazard cap), floating platform (bobbing, with ground shadow), falling candy block (drops when Jelly gets close, telegraph shadow + "!" marker), rhythm spikes (pop up on a beat, red/green beat lights). Multi-layer and combined-motion patterns mix them with the Phase 1 set.
+- Dynamic hazards are a **pure function of the player's position** relative to the pattern, so `PatternValidator` and the game see identical geometry at any speed. 12 new patterns (30 total), all proven passable.
+- **5 worlds** — Jelly Land, Candy City, Magic Forest, Sweet Desert, Ice Kingdom — each with its own palette, scenery (lollipops / candy houses / glowing mushrooms / candy cacti / ice crystals), ambient particles (petals / confetti / fireflies / sand / snow), obstacle colours, signature obstacle and synthesized music loop (own tempo, key and mode). Unlocked by best distance (0 / 250 / 600 / 1000 / 1500 m); World select on Home.
+- **Shop with 20 cosmetic skins** in 5 groups (Basic, Candy, Animal, Magic, Special): own colour, pattern, accessory and trail effect; live preview, price, owned/equipped state, unlock and select. No gameplay advantage is sold.
+- **Daily reward**: 7-day repeating calendar, once per local day, missing days never resets progress, clock-rollback safe.
+- **14 achievements** with progress bars, rewards and claim buttons; Home badges for claimable rewards.
+- Lifetime stats (runs, distance, pickups, patterns, best combo, daily claims, coins spent).
+- Game Over notices for newly unlocked worlds and claimable achievements.
+- Save format **v2** with migration from v1, validation of every new field, and an idempotent reward-grant ledger (daily, achievements, later ads).
+
+### Tests
+- 56 tests / 2,566 checks: dynamic hazard geometry, impossible dynamic patterns rejected, every world has ≥3 patterns per tier, shop/daily/achievement/world rules, v1→v2 migration, dynamic key families in translations.
+
 ## [0.2.0] – 2026-12-09 — Phase 2: Visual Polish
 
 ### Added

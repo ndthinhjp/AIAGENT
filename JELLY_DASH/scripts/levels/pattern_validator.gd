@@ -21,13 +21,28 @@ func _init(config: JellyPhysicsConfig, fairness_margin: float = DEFAULT_MARGIN) 
 	margin = fairness_margin
 
 
-## Hazards in pattern coords: [{hb, x0, vx}]
+## Hazards in pattern coords: static [{hb, x0, vx}] or dynamic [{item, x0, cache}]
+## (dynamic hitboxes depend on the player's position s, cached per whole px).
 static func collect_hazards(pattern: Dictionary) -> Array:
 	var hz := []
 	for item in pattern.items:
+		if ObstacleCatalog.is_dynamic(item):
+			hz.append({"item": item, "x0": float(item.x), "vx": 0.0, "w": ObstacleCatalog.width(item), "cache": {}})
+			continue
 		for hb in ObstacleCatalog.hitboxes(item):
-			hz.append({"hb": hb, "x0": float(item.x), "vx": ObstacleCatalog.extra_speed(item)})
+			hz.append({"hb": hb, "x0": float(item.x), "vx": ObstacleCatalog.extra_speed(item), "w": ObstacleCatalog.width(item)})
 	return hz
+
+
+## Hitboxes of hazard entry h when the player is at s.
+static func hazard_boxes(h: Dictionary, s: float) -> Array:
+	if not h.has("item"):
+		return [h.hb]
+	var key := roundi(s)
+	var c: Dictionary = h.cache
+	if not c.has(key):
+		c[key] = ObstacleCatalog.hitboxes_at(h.item, float(key))
+	return c[key]
 
 
 func _collides(hazards: Array, px: float, height: float, t: float) -> bool:
@@ -35,8 +50,12 @@ func _collides(hazards: Array, px: float, height: float, t: float) -> bool:
 	var box := Rect2(px - size.x * 0.5, height - margin, size.x, size.y)
 	for h in hazards:
 		var ox: float = h.x0 - h.vx * t
-		if ObstacleCatalog.box_hits(box, h.hb, ox):
-			return true
+		# Cheap reject: hazards far away in x cannot touch the player.
+		if ox > box.end.x + 20.0 or ox + float(h.w) + 20.0 < box.position.x:
+			continue
+		for hb in hazard_boxes(h, px):
+			if ObstacleCatalog.box_hits(box, hb, ox):
+				return true
 	return false
 
 
@@ -111,6 +130,12 @@ static func coins_clear_of_hazards(pattern: Dictionary, coin_radius: float = 20.
 	for c in pattern.coin_points:
 		var box := Rect2(c.x - coin_radius, c.y - coin_radius, coin_radius * 2.0, coin_radius * 2.0)
 		for h in hazards:
-			if h.vx == 0.0 and ObstacleCatalog.box_hits(box, h.hb, h.x0):
-				return false
+			if h.vx != 0.0:
+				continue
+			# Dynamic hazards are checked in the state they have when Jelly
+			# reaches the coin (s = coin x) and a little before/after.
+			for ds in [-60.0, 0.0, 60.0]:
+				for hb in hazard_boxes(h, c.x + ds):
+					if ObstacleCatalog.box_hits(box, hb, h.x0):
+						return false
 	return true

@@ -1,0 +1,27 @@
+{
+	"version": 1,
+	"_doc": "20 cosmetic skins (no gameplay advantage). groups: basic, candy, animal, magic, special. pattern: none|sprinkles|stripes|spots|stars|swirl. accessory: none|bow|leaf|cherry|wrapper|cat_ears|bunny_ears|bear_ears|frog_eyes|wizard_hat|horn|wings|ghost|crown|rainbow|galaxy|halo|headphones|sunglasses. trail: dots|hearts|stars|bubbles|sparkles|notes|snow|rainbow. name_key -> translations.json.",
+	"groups": ["basic", "candy", "animal", "magic", "special"],
+	"skins": [
+		{"id": "classic", "group": "basic", "price": 0, "color": "#ff5fa2", "pattern": "none", "accessory": "none", "trail": "dots"},
+		{"id": "mint", "group": "basic", "price": 150, "color": "#4ddba6", "pattern": "none", "accessory": "leaf", "trail": "dots"},
+		{"id": "sky", "group": "basic", "price": 150, "color": "#4fc3ff", "pattern": "none", "accessory": "none", "trail": "bubbles"},
+		{"id": "lemon", "group": "basic", "price": 200, "color": "#ffd23f", "pattern": "spots", "accessory": "none", "trail": "dots"},
+		{"id": "strawberry", "group": "candy", "price": 400, "color": "#ff4d6d", "pattern": "spots", "accessory": "leaf", "trail": "hearts", "spot_color": "#ffe066"},
+		{"id": "bubblegum", "group": "candy", "price": 400, "color": "#ff8cc2", "pattern": "none", "accessory": "bow", "trail": "bubbles"},
+		{"id": "sprinkle", "group": "candy", "price": 500, "color": "#ffb3d4", "pattern": "sprinkles", "accessory": "cherry", "trail": "dots"},
+		{"id": "caramel", "group": "candy", "price": 600, "color": "#e09a4b", "pattern": "swirl", "accessory": "wrapper", "trail": "sparkles"},
+		{"id": "kitty", "group": "animal", "price": 800, "color": "#ffb46b", "pattern": "stripes", "accessory": "cat_ears", "trail": "hearts"},
+		{"id": "bunny", "group": "animal", "price": 800, "color": "#fff1f7", "pattern": "none", "accessory": "bunny_ears", "trail": "hearts"},
+		{"id": "bear", "group": "animal", "price": 900, "color": "#b07a52", "pattern": "none", "accessory": "bear_ears", "trail": "dots"},
+		{"id": "froggy", "group": "animal", "price": 900, "color": "#6fd86f", "pattern": "spots", "accessory": "frog_eyes", "trail": "bubbles", "spot_color": "#a8f0a8"},
+		{"id": "wizard", "group": "magic", "price": 1400, "color": "#7b5cff", "pattern": "stars", "accessory": "wizard_hat", "trail": "stars"},
+		{"id": "unicorn", "group": "magic", "price": 1500, "color": "#f4ecff", "pattern": "none", "accessory": "horn", "trail": "rainbow"},
+		{"id": "fairy", "group": "magic", "price": 1500, "color": "#9ff0d8", "pattern": "none", "accessory": "wings", "trail": "sparkles"},
+		{"id": "ghost", "group": "magic", "price": 1600, "color": "#dfe9ff", "pattern": "none", "accessory": "ghost", "trail": "bubbles", "alpha": 0.78},
+		{"id": "golden", "group": "special", "price": 2500, "color": "#ffc832", "pattern": "none", "accessory": "crown", "trail": "stars"},
+		{"id": "rainbow", "group": "special", "price": 2800, "color": "#ff7eb6", "pattern": "rainbow", "accessory": "none", "trail": "rainbow"},
+		{"id": "galaxy", "group": "special", "price": 3000, "color": "#3b2d7a", "pattern": "galaxy", "accessory": "none", "trail": "stars"},
+		{"id": "dj", "group": "special", "price": 2600, "color": "#4fc3ff", "pattern": "none", "accessory": "headphones", "trail": "notes"}
+	]
+}

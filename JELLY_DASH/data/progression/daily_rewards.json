@@ -1,0 +1,5 @@
+{
+	"version": 1,
+	"_doc": "7-day calendar, repeats. Missing a day never resets progress (no pressure): the next claim simply continues the calendar.",
+	"rewards": [50, 80, 120, 150, 200, 250, 400]
+}

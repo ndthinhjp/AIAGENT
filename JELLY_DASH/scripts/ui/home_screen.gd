@@ -1,7 +1,8 @@
 class_name HomeScreen
 extends Control
-## Home: living Jelly Land backdrop, the JELLY DASH logo, a big PLAY button,
-## best score, coin counter, Settings and Shop. Jelly giggles when tapped.
+## Home: living backdrop of the selected world, the JELLY DASH logo, a big PLAY
+## button, best score, coin counter; Settings / Achievements / Daily reward
+## (top-left), World select + Shop (bottom-right). Jelly giggles when tapped.
 
 signal play_pressed
 
@@ -18,6 +19,14 @@ var _time := 0.0
 var _hop := 0.0
 var _squish := 0.0
 var _column: VBoxContainer
+var _shop: ShopPanel
+var _daily: DailyPanel
+var _achievements: AchievementsPanel
+var _worlds: WorldPanel
+var _world_btn: CandyButton
+var _daily_dot: Control
+var _ach_dot: Control
+var _panels: Array = []
 
 
 func _ready() -> void:
@@ -44,6 +53,14 @@ func _ready() -> void:
 	var gear := CandyButton.icon("gear", "secondary", 88)
 	gear.tapped.connect(_open_settings)
 	top.add_child(gear)
+	var trophy := CandyButton.icon("trophy", "accent", 88)
+	trophy.tapped.connect(func(): _achievements.open())
+	top.add_child(trophy)
+	_ach_dot = _dot(trophy)
+	var gift := CandyButton.icon("gift", "primary", 88)
+	gift.tapped.connect(func(): _daily.open())
+	top.add_child(gift)
+	_daily_dot = _dot(gift)
 	top.add_child(UiKit.spacer())
 	var pill := UiKit.coin_pill()
 	pill[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -74,27 +91,23 @@ func _ready() -> void:
 	_best_value = UiKit.label("0", "HudLabel", HORIZONTAL_ALIGNMENT_LEFT, false)
 	brow.add_child(_best_value)
 
-	# Shop (bottom-right) — arrives in Phase 3; clearly badged "SOON".
+	# World select + Shop (bottom-right), anchored and growing leftward so a
+	# longer translation never clips.
+	var bottom := UiKit.hbox(DesignTokens.SPACE_M)
+	root.add_child(bottom)
+	_world_btn = CandyButton.make("", "sky", "map", DesignTokens.BUTTON_H_MEDIUM, 220)
+	_world_btn.tapped.connect(func(): _worlds.open())
+	bottom.add_child(_world_btn)
 	var shop := CandyButton.make("HOME_SHOP", "accent", "shop", DesignTokens.BUTTON_H_MEDIUM, 220)
-	shop.tapped.connect(func(): _show_toast("COMING_SOON"))
-	root.add_child(shop)
-	var badge := PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", UiTheme.pill_style(DesignTokens.JELLY_PINK))
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bl := UiKit.label("BADGE_SOON", "HudCaption")
-	bl.add_theme_color_override("font_outline_color", DesignTokens.JELLY_PINK_DARK)
-	badge.add_child(bl)
-	shop.add_child(badge)
-	badge.position = Vector2(-14, -22)
-	badge.rotation = -0.12
-	# Anchored bottom-right, growing leftward: a longer translation never clips.
-	shop.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	shop.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	shop.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	shop.offset_right = 0
-	shop.offset_bottom = 0
-	shop.offset_left = 0
-	shop.offset_top = 0
+	shop.tapped.connect(func(): _shop.open())
+	bottom.add_child(shop)
+	bottom.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	bottom.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.offset_right = 0
+	bottom.offset_bottom = 0
+	bottom.offset_left = 0
+	bottom.offset_top = 0
 	root.resized.connect(_layout)
 
 	_toast = UiKit.label("", "PromptLabel", HORIZONTAL_ALIGNMENT_CENTER, false)
@@ -104,6 +117,20 @@ func _ready() -> void:
 
 	_settings = SettingsPanel.new()
 	add_child(_settings)
+	_shop = ShopPanel.new()
+	add_child(_shop)
+	_shop.closed.connect(_apply_selection)
+	_daily = DailyPanel.new()
+	add_child(_daily)
+	_daily.claimed.connect(func(n): _on_reward(n))
+	_achievements = AchievementsPanel.new()
+	add_child(_achievements)
+	_achievements.claimed.connect(func(n): _on_reward(n))
+	_worlds = WorldPanel.new()
+	add_child(_worlds)
+	_worlds.world_selected.connect(func(_id): _apply_selection())
+	_panels = [_shop, _daily, _achievements, _worlds, _settings]
+	_apply_selection()
 
 	get_viewport().size_changed.connect(_layout)
 	SaveManager.data_changed.connect(_refresh_stats)
@@ -140,6 +167,37 @@ func _draw_glow() -> void:
 func _refresh_stats() -> void:
 	_coins.text = str(SaveManager.get_total_coins())
 	_best_value.text = str(SaveManager.get_best_score())
+	if _daily:
+		_daily_dot.visible = _daily.has_claimable()
+		_ach_dot.visible = Achievements.claimable_count(SaveManager) > 0
+
+
+## Notification dot on a round button.
+func _dot(host: Control) -> Control:
+	var d := Control.new()
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.position = Vector2(64, -2)
+	d.draw.connect(func():
+		DrawKit.circle(d, Vector2(12, 12), 13.0, DesignTokens.WHITE, 20)
+		DrawKit.circle(d, Vector2(12, 12), 9.0, DesignTokens.DANGER, 20))
+	host.add_child(d)
+	d.visible = false
+	return d
+
+
+## Applies the selected world + skin to the backdrop, Jelly and world button.
+func _apply_selection() -> void:
+	var w := SaveManager.get_selected_world()
+	_bg.set_world(w)
+	_jelly.apply_skin(SaveManager.get_selected_skin())
+	_world_btn.set_label_key(WorldData.world_name(w))
+	AudioManager.play_world_music(w)
+	_refresh_stats()
+
+
+func _on_reward(amount: int) -> void:
+	_refresh_stats()
+	_show_toast(LanguageManager.text("REWARD_GOT", {"value": amount}))
 
 
 func _process(delta: float) -> void:
@@ -183,8 +241,8 @@ func _open_settings() -> void:
 	_settings.open()
 
 
-func _show_toast(key: String) -> void:
-	_toast.text = LanguageManager.text(key)
+func _show_toast(key_or_text: String) -> void:
+	_toast.text = LanguageManager.text(key_or_text)
 	_toast.visible = true
 	await get_tree().process_frame
 	var vp := get_viewport_rect().size
@@ -197,7 +255,8 @@ func _show_toast(key: String) -> void:
 
 
 func handle_back() -> bool:
-	if _settings.visible:
-		_settings.close()
-		return true
+	for p in _panels:
+		if p.visible:
+			p.close()
+			return true
 	return false

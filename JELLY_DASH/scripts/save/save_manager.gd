@@ -10,15 +10,19 @@ extends Node
 
 signal data_changed
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const FLUSH_INTERVAL := 1.0
 const LEDGER_SIZE := 8
+const AD_GRANTS_KEPT := 32
+const STAT_KEYS := ["runs", "distance_total", "coins_collected", "patterns_cleared", "best_combo", "daily_claims", "revives", "coins_spent"]
 
 var save_path := "user://jelly_dash_save.json"
 var data: Dictionary = {}
 var _dirty := false
 var _since_flush := 0.0
 var loaded_from := "defaults"  # "save" | "backup" | "defaults"
+## Worlds unlocked by the last finished run (for the Game Over notice).
+var last_unlocked_worlds: Array = []
 
 
 static func default_data() -> Dictionary:
@@ -31,8 +35,10 @@ static func default_data() -> Dictionary:
 		"unlocked_skins": ["classic"],
 		"selected_skin": "classic",
 		"world_progress": {"unlocked": ["jelly_land"], "selected": "jelly_land"},
-		"daily_reward": {"last_claim_day": -1, "streak": 0},
+		"daily_reward": {"last_claim_day": -1, "claims": 0},
 		"achievements": {},
+		"stats": {"runs": 0, "distance_total": 0, "coins_collected": 0, "patterns_cleared": 0, "best_combo": 0, "daily_claims": 0, "revives": 0, "coins_spent": 0},
+		"grants": {},
 		"settings": {"music": true, "sound": true, "vibration": true},
 		"language": "",
 		"tutorial_completed": false,
@@ -82,6 +88,17 @@ static func migrate(d: Dictionary) -> Dictionary:
 		if d.has("coins") and not d.has("total_coins"):
 			d["total_coins"] = d["coins"]
 		v = 1
+	if v < 2:
+		# v1 -> v2: daily "streak" became a non-punishing "claims" counter;
+		# lifetime stats and the reward-grant ledger were added.
+		var dr = d.get("daily_reward", {})
+		if typeof(dr) == TYPE_DICTIONARY and dr.has("streak") and not dr.has("claims"):
+			dr["claims"] = dr["streak"]
+			dr.erase("streak")
+		var st := {}
+		st["runs"] = d.get("games_played", 0)
+		d["stats"] = st
+		v = 2
 	d["version"] = v
 	return d
 
@@ -114,6 +131,31 @@ static func sanitize(d: Dictionary) -> Dictionary:
 		out.selected_skin = "classic"
 	if not out.language in ["", "vi", "en"]:
 		out.language = ""
+	# Nested dictionaries: keep only known keys with the right types.
+	for sub in ["daily_reward", "stats"]:
+		var clean := {}
+		for k in def[sub]:
+			var v = out[sub].get(k, def[sub][k])
+			clean[k] = int(v) if (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) else def[sub][k]
+			if sub == "stats":
+				clean[k] = maxi(clean[k], 0)
+		out[sub] = clean
+	var wp = out.world_progress
+	var unlocked: Array = ["jelly_land"]
+	for w in wp.get("unlocked", []):
+		if typeof(w) == TYPE_STRING and WorldData.has(w) and not unlocked.has(w):
+			unlocked.append(w)
+	var sel = wp.get("selected", "jelly_land")
+	out.world_progress = {"unlocked": unlocked, "selected": sel if typeof(sel) == TYPE_STRING and unlocked.has(sel) else "jelly_land"}
+	var ach := {}
+	for k in out.achievements:
+		if typeof(out.achievements[k]) == TYPE_DICTIONARY:
+			ach[str(k)] = {"claimed": bool(out.achievements[k].get("claimed", false))}
+	out.achievements = ach
+	var grants := {}
+	for k in out.grants:
+		grants[str(k)] = int(out.grants[k]) if typeof(out.grants[k]) in [TYPE_INT, TYPE_FLOAT] else 0
+	out.grants = grants
 	var ledger := {}
 	for k in out.run_ledger:
 		var e = out.run_ledger[k]
@@ -185,7 +227,8 @@ func commit_run_coins(run_id: String, run_total: int) -> int:
 
 
 ## Records the end of a run exactly once. Returns true when it set a new best.
-func finish_run(run_id: String, score: int, distance: int, coins: int) -> bool:
+## `summary` may carry: picked (coins picked up), patterns, combo.
+func finish_run(run_id: String, score: int, distance: int, coins: int, summary: Dictionary = {}) -> bool:
 	commit_run_coins(run_id, coins)
 	var entry: Dictionary = data.run_ledger[run_id]
 	if entry.finished:
@@ -196,6 +239,12 @@ func finish_run(run_id: String, score: int, distance: int, coins: int) -> bool:
 	if is_best:
 		data.best_score = score
 	data.best_distance = maxi(int(data.best_distance), distance)
+	add_stat("runs", 1)
+	add_stat("distance_total", distance)
+	add_stat("coins_collected", int(summary.get("picked", coins)))
+	add_stat("patterns_cleared", int(summary.get("patterns", 0)))
+	max_stat("best_combo", int(summary.get("combo", 0)))
+	last_unlocked_worlds = _refresh_world_unlocks()
 	mark_dirty()
 	save_now()
 	return is_best
@@ -208,6 +257,160 @@ func _prune_ledger() -> void:
 	keys.sort()
 	for i in keys.size() - LEDGER_SIZE:
 		data.run_ledger.erase(keys[i])
+
+
+# ---------------------------------------------------------------- rewards & spending
+
+## Idempotent reward: a given grant_id pays out at most once, ever (daily
+## claims, achievements, ad rewards). Returns true if the coins were added.
+func grant_coins(grant_id: String, amount: int) -> bool:
+	if amount <= 0 or data.grants.has(grant_id):
+		return false
+	data.grants[grant_id] = amount
+	data.total_coins = int(data.total_coins) + amount
+	_prune_ad_grants()
+	mark_dirty()
+	save_now()
+	return true
+
+
+func has_grant(grant_id: String) -> bool:
+	return data.grants.has(grant_id)
+
+
+func _prune_ad_grants() -> void:
+	var ads: Array = data.grants.keys().filter(func(k): return String(k).begins_with("ad_"))
+	if ads.size() <= AD_GRANTS_KEPT:
+		return
+	ads.sort()
+	for i in ads.size() - AD_GRANTS_KEPT:
+		data.grants.erase(ads[i])
+
+
+## Spends coins if the player has enough. Never goes negative.
+func spend_coins(amount: int) -> bool:
+	if amount < 0 or int(data.total_coins) < amount:
+		return false
+	data.total_coins = int(data.total_coins) - amount
+	add_stat("coins_spent", amount)
+	mark_dirty()
+	return true
+
+
+func get_stat(key: String) -> int:
+	return int(data.stats.get(key, 0))
+
+
+func add_stat(key: String, amount: int) -> void:
+	data.stats[key] = get_stat(key) + maxi(amount, 0)
+	mark_dirty()
+
+
+func max_stat(key: String, value: int) -> void:
+	data.stats[key] = maxi(get_stat(key), value)
+	mark_dirty()
+
+
+# ---------------------------------------------------------------- skins
+
+func is_skin_owned(id: String) -> bool:
+	return data.unlocked_skins.has(id)
+
+
+func get_selected_skin() -> String:
+	return String(data.selected_skin)
+
+
+## Buys a skin: checks the catalog price, spends coins, unlocks. Idempotent.
+func buy_skin(id: String) -> bool:
+	if is_skin_owned(id) or not SkinCatalog.has(id):
+		return false
+	if not spend_coins(SkinCatalog.price(id)):
+		return false
+	data.unlocked_skins.append(id)
+	mark_dirty()
+	save_now()
+	return true
+
+
+func select_skin(id: String) -> bool:
+	if not is_skin_owned(id):
+		return false
+	data.selected_skin = id
+	mark_dirty()
+	return true
+
+
+# ---------------------------------------------------------------- worlds
+
+func get_best_distance() -> int:
+	return int(data.best_distance)
+
+
+func get_selected_world() -> String:
+	return String(data.world_progress.selected)
+
+
+func is_world_unlocked(id: String) -> bool:
+	return data.world_progress.unlocked.has(id)
+
+
+func select_world(id: String) -> bool:
+	if not is_world_unlocked(id):
+		return false
+	data.world_progress.selected = id
+	mark_dirty()
+	return true
+
+
+## Unlocks every world whose distance requirement is met. Returns the new ones.
+func _refresh_world_unlocks() -> Array:
+	var fresh := []
+	for w in WorldData.unlocked_for(get_best_distance()):
+		if not data.world_progress.unlocked.has(w):
+			data.world_progress.unlocked.append(w)
+			fresh.append(w)
+	return fresh
+
+
+# ---------------------------------------------------------------- daily reward
+
+func daily_state() -> Dictionary:
+	return data.daily_reward
+
+
+## Claims today's reward once per local calendar day. Returns coins granted (0 if not claimable).
+func claim_daily(today: int, multiplier: int = 1) -> int:
+	if not DailyReward.can_claim(data.daily_reward, today):
+		return 0
+	var amount := DailyReward.reward_for(int(data.daily_reward.claims)) * maxi(multiplier, 1)
+	if not grant_coins("daily_%d" % today, amount):
+		return 0
+	data.daily_reward.last_claim_day = today
+	data.daily_reward.claims = int(data.daily_reward.claims) + 1
+	add_stat("daily_claims", 1)
+	mark_dirty()
+	save_now()
+	return amount
+
+
+# ---------------------------------------------------------------- achievements
+
+func is_achievement_claimed(id: String) -> bool:
+	return bool(data.achievements.get(id, {}).get("claimed", false))
+
+
+## Pays an achievement's reward once it is complete. Returns coins granted.
+func claim_achievement(id: String) -> int:
+	if is_achievement_claimed(id) or not Achievements.is_complete(id, self):
+		return 0
+	var amount := Achievements.reward(id)
+	if not grant_coins("ach_" + id, amount):
+		return 0
+	data.achievements[id] = {"claimed": true}
+	mark_dirty()
+	save_now()
+	return amount
 
 
 # ---------------------------------------------------------------- accessors

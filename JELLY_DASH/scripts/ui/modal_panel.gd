@@ -31,6 +31,25 @@ func add_title(key: String) -> Label:
 	return title_label
 
 
+## Header row: [ghost] title [close]. The ghost balances the close button so the
+## title stays centred. Returns the close button (emits via on_close).
+func add_header(key: String, on_close: Callable) -> CandyButton:
+	var header := UiKit.hbox()
+	content.add_child(header)
+	var ghost := Control.new()
+	ghost.custom_minimum_size = Vector2(76, 0)
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(ghost)
+	header.add_child(UiKit.spacer())
+	title_label = UiKit.label(key, "CardTitleLabel")
+	header.add_child(title_label)
+	header.add_child(UiKit.spacer())
+	var close_btn := CandyButton.icon("close", "primary", 76)
+	close_btn.tapped.connect(on_close)
+	header.add_child(close_btn)
+	return close_btn
+
+
 func open() -> void:
 	visible = true
 	await get_tree().process_frame

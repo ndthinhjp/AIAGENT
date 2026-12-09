@@ -14,6 +14,8 @@ var _best: Label
 var _coins: Label
 var _distance: Label
 var _cheer: Label
+var _notice: PanelContainer
+var _notice_label: Label
 var _ribbon: PanelContainer
 var _time := 0.0
 var _celebrate := false
@@ -68,6 +70,17 @@ func _ready() -> void:
 	_cheer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cheer.custom_minimum_size.x = 640
 	content.add_child(_cheer)
+	# Unlock / achievement notice (hidden unless something happened this run).
+	_notice = PanelContainer.new()
+	_notice.add_theme_stylebox_override("panel", UiTheme.pill_style(DesignTokens.MINT_GREEN))
+	_notice.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice_label = UiKit.label("", "HudLabel", HORIZONTAL_ALIGNMENT_CENTER, false)
+	_notice_label.add_theme_font_size_override("font_size", DesignTokens.FONT_BODY)
+	_notice_label.add_theme_color_override("font_outline_color", DesignTokens.MINT_GREEN_DARK)
+	_notice.add_child(_notice_label)
+	_notice.visible = false
+	content.add_child(_notice)
 
 	var row := UiKit.hbox(DesignTokens.SPACE_L)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -124,6 +137,14 @@ func show_results(score: int, best: int, coins: int, distance_m: int, is_new_bes
 	open()
 	var t := create_tween()
 	t.tween_method(func(v: float): _score.text = str(int(v)), 0.0, float(score), 0.6).set_delay(0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Short celebratory line under the cheer (new world, achievement ready...).
+func set_notice(text: String) -> void:
+	_notice.visible = text != ""
+	_notice_label.text = text
+	# Keep the card compact: the cheer line makes room for the notice.
+	_cheer.visible = text == ""
 
 
 func _on_lang(_c: String) -> void:

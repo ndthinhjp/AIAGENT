@@ -1,9 +1,12 @@
 {
-	"version": 1,
-	"_doc": "Per-world palettes for ParallaxWorld. Phase 3 adds candy_city, magic_forest, sweet_desert, ice_kingdom.",
+	"version": 2,
+	"_doc": "Per-world look & feel. World names are brand names (same in vi/en). unlock_m = best distance needed. hazards = dynamic obstacle types this world adds on top of the base set. decor: lollipops | buildings | mushrooms | cacti | crystals. ambient: petals | confetti | fireflies | sand | snow. music: tempo (BPM), root (Hz), mode (major|minor|dorian), lead wave.",
+	"order": ["jelly_land", "candy_city", "magic_forest", "sweet_desert", "ice_kingdom"],
 	"worlds": {
 		"jelly_land": {
-			"name_key": "WORLD_JELLY_LAND",
+			"name": "Jelly Land", "unlock_m": 0, "hazards": [],
+			"decor": "lollipops", "ambient": "petals",
+			"music": {"tempo": 112, "root": 261.6, "mode": "major", "lead": "triangle"},
 			"sky_top": "#7fd0ff", "sky_bottom": "#ffe3f1", "sun": "#fff6c2",
 			"cloud": "#ffffff", "cloud_shade": "#e8f0ff",
 			"hill_far": "#c9b6ff", "hill_far_shade": "#b49cf5",
@@ -12,7 +15,68 @@
 			"bush": "#5fd99f", "bush_shade": "#3fbf86",
 			"grass": "#6fe0a8", "grass_dark": "#3cbf84",
 			"soil": "#ffd6e7", "soil_dark": "#f7b0cf",
-			"sprinkles": ["#ff5fa2", "#ffd23f", "#4fc3ff", "#9466ff", "#ffffff"]
+			"sprinkles": ["#ff5fa2", "#ffd23f", "#4fc3ff", "#9466ff", "#ffffff"],
+			"hazard": {"a": "#9466ff", "b": "#ff8cc2", "c": "#4fc3ff", "base": "#7a4a3a"}
+		},
+		"candy_city": {
+			"name": "Candy City", "unlock_m": 250, "hazards": ["wall"],
+			"decor": "buildings", "ambient": "confetti",
+			"music": {"tempo": 120, "root": 293.7, "mode": "major", "lead": "square_soft"},
+			"sky_top": "#ff9ecf", "sky_bottom": "#fff0c9", "sun": "#fff3b0",
+			"cloud": "#fff8ff", "cloud_shade": "#ffd9ef",
+			"hill_far": "#b9a1ff", "hill_far_shade": "#a487f5",
+			"hill_mid": "#ffc2df", "hill_mid_shade": "#f7a3cb",
+			"trunk": "#fff1e0", "tree_tops": ["#ff5fa2", "#ffd23f", "#4ddba6", "#4fc3ff", "#9466ff"],
+			"bush": "#ff8cc2", "bush_shade": "#e86aa8",
+			"grass": "#ffd23f", "grass_dark": "#e5a800",
+			"soil": "#fff1e0", "soil_dark": "#ffd9b3",
+			"sprinkles": ["#ff5fa2", "#4fc3ff", "#4ddba6", "#9466ff", "#ffffff"],
+			"hazard": {"a": "#ff5fa2", "b": "#fff1e0", "c": "#4ddba6", "base": "#8a5a8a"}
+		},
+		"magic_forest": {
+			"name": "Magic Forest", "unlock_m": 600, "hazards": ["pulse"],
+			"decor": "mushrooms", "ambient": "fireflies",
+			"music": {"tempo": 100, "root": 220.0, "mode": "dorian", "lead": "sine"},
+			"sky_top": "#3b2d7a", "sky_bottom": "#a585e8", "sun": "#e8ffd6",
+			"cloud": "#8c78d6", "cloud_shade": "#7462c2",
+			"hill_far": "#5a43a8", "hill_far_shade": "#4b3596",
+			"hill_mid": "#3f8f7a", "hill_mid_shade": "#2f7766",
+			"trunk": "#f2e6ff", "tree_tops": ["#ff6fae", "#7cf2c8", "#ffd23f", "#9fd8ff"],
+			"bush": "#2f9c80", "bush_shade": "#22806a",
+			"grass": "#4ddba6", "grass_dark": "#1fae7b",
+			"soil": "#6b4a9e", "soil_dark": "#5a3c8a",
+			"sprinkles": ["#7cf2c8", "#ffd23f", "#ff8cc2", "#c9b6ff", "#ffffff"],
+			"hazard": {"a": "#7cf2c8", "b": "#c9b6ff", "c": "#7cf2c8", "base": "#3a2a66"}
+		},
+		"sweet_desert": {
+			"name": "Sweet Desert", "unlock_m": 1000, "hazards": ["drop"],
+			"decor": "cacti", "ambient": "sand",
+			"music": {"tempo": 108, "root": 246.9, "mode": "minor", "lead": "triangle"},
+			"sky_top": "#ffb46b", "sky_bottom": "#fff0c2", "sun": "#fffbe0",
+			"cloud": "#fff6e8", "cloud_shade": "#ffe2c2",
+			"hill_far": "#f2a65a", "hill_far_shade": "#e08f45",
+			"hill_mid": "#ffcf8a", "hill_mid_shade": "#f2b866",
+			"trunk": "#c98a4b", "tree_tops": ["#6fd8ae", "#4ddba6", "#8de9c4"],
+			"bush": "#e8a35a", "bush_shade": "#cf8a42",
+			"grass": "#f7c873", "grass_dark": "#d99a3c",
+			"soil": "#ffe6b8", "soil_dark": "#f7d08f",
+			"sprinkles": ["#c0682e", "#ff5fa2", "#ffffff", "#8a4b25", "#ffd23f"],
+			"hazard": {"a": "#ffb84d", "b": "#c0682e", "c": "#ff8cc2", "base": "#8a4b25"}
+		},
+		"ice_kingdom": {
+			"name": "Ice Kingdom", "unlock_m": 1500, "hazards": ["platform", "wall", "pulse", "drop"],
+			"decor": "crystals", "ambient": "snow",
+			"music": {"tempo": 116, "root": 329.6, "mode": "major", "lead": "sine"},
+			"sky_top": "#9fd8ff", "sky_bottom": "#f2fbff", "sun": "#ffffff",
+			"cloud": "#ffffff", "cloud_shade": "#dcefff",
+			"hill_far": "#c7e4ff", "hill_far_shade": "#a8d2fa",
+			"hill_mid": "#e6f5ff", "hill_mid_shade": "#c9e6fb",
+			"trunk": "#ffffff", "tree_tops": ["#8fd3ff", "#c9b6ff", "#ffffff"],
+			"bush": "#d6efff", "bush_shade": "#b2dcfa",
+			"grass": "#ffffff", "grass_dark": "#cfe8fb",
+			"soil": "#bfe3ff", "soil_dark": "#9fd0f7",
+			"sprinkles": ["#4fc3ff", "#ffffff", "#c9b6ff", "#8fd3ff", "#ff8cc2"],
+			"hazard": {"a": "#8fd3ff", "b": "#ffffff", "c": "#4fc3ff", "base": "#5f7fa8"}
 		}
 	}
 }

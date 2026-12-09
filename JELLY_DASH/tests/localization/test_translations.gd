@@ -61,7 +61,8 @@ func test_every_key_used_in_code_exists() -> void:
 			used[m.get_string(1)] = path
 	var missing := []
 	for k in used:
-		if not strings.has(k) and not k in NOT_KEYS:
+		# "PREFIX_" literals build keys dynamically; those families are checked below.
+		if not strings.has(k) and not k in NOT_KEYS and not k.ends_with("_"):
 			missing.append("%s (%s)" % [k, used[k]])
 	check(missing.is_empty(), "keys used in code missing from translations: %s" % str(missing))
 	check(used.size() >= 30, "scanner found the UI keys (%d)" % used.size())
@@ -106,3 +107,20 @@ func test_fonts_cover_every_character() -> void:
 			if not fonts[fname].has_char(ch.unicode_at(0)):
 				missing += ch
 		check(missing == "", "%s supports all characters (missing: '%s')" % [fname, missing])
+
+
+func test_dynamic_key_families_exist() -> void:
+	var missing := []
+	for sk in SkinCatalog.all():
+		if not strings.has(SkinCatalog.name_key(sk.id)):
+			missing.append(SkinCatalog.name_key(sk.id))
+	for g in SkinCatalog.groups():
+		if not strings.has("SHOP_GROUP_" + String(g).to_upper()):
+			missing.append("SHOP_GROUP_" + String(g).to_upper())
+	for a in Achievements.all():
+		for k in ["ACH_%s" % String(a.id).to_upper(), "ACH_%s_DESC" % String(a.id).to_upper()]:
+			if not strings.has(k):
+				missing.append(k)
+	check(missing.is_empty(), "dynamic keys missing: %s" % str(missing))
+	for a in Achievements.all():
+		check(strings["ACH_%s_DESC" % String(a.id).to_upper()].vi.contains("{value}"), "%s description shows its goal" % a.id)

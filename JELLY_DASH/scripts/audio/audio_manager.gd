@@ -13,6 +13,10 @@ var _next := 0
 var _music: AudioStreamPlayer
 var _music_task := -1
 var _music_stream: AudioStreamWAV
+var _music_params: Dictionary = {}
+var _music_building := ""
+var _music_wanted := "jelly_land"
+var _music_cache := {}
 var _sfx_bus := 0
 var _music_bus := 0
 
@@ -31,16 +35,32 @@ func _ready() -> void:
 	_music.bus = "Music"
 	add_child(_music)
 	apply_settings()
-	# Music is synthesised off the main thread so startup stays instant.
-	_music_task = WorkerThreadPool.add_task(_build_music)
+	play_world_music("jelly_land")
+
+
+## Each world has its own loop (tempo, key, mode, lead sound from worlds.json).
+## Loops are synthesised off the main thread on first use, then cached.
+func play_world_music(world_id: String) -> void:
+	_music_wanted = world_id
+	if _music_cache.has(world_id):
+		if _music.stream != _music_cache[world_id]:
+			_music.stream = _music_cache[world_id]
+			_music.play()
+		return
+	if _music_task < 0:
+		_music_building = world_id
+		_music_params = WorldData.get_world(world_id).get("music", {})
+		_music_task = WorkerThreadPool.add_task(_build_music)
+	set_process(true)
 
 
 func _process(_delta: float) -> void:
 	if _music_task >= 0 and WorkerThreadPool.is_task_completed(_music_task):
 		WorkerThreadPool.wait_for_task_completion(_music_task)
 		_music_task = -1
-		_music.stream = _music_stream
-		_music.play()
+		_music_cache[_music_building] = _music_stream
+		play_world_music(_music_wanted)
+	if _music_task < 0:
 		set_process(false)
 
 
@@ -178,33 +198,52 @@ func _to_wav(buf: PackedFloat32Array, loop: bool = false) -> AudioStreamWAV:
 	return w
 
 
-## Cheerful 8-bar loop (I–vi–IV–V in C major, 112 BPM): soft bass, plucked
-## chords and a pentatonic melody. Runs on a worker thread.
+const MODES := {
+	"major": [0, 2, 4, 5, 7, 9, 11],
+	"minor": [0, 2, 3, 5, 7, 8, 10],
+	"dorian": [0, 2, 3, 5, 7, 9, 10],
+}
+## Chord roots (scale degrees) per mode: major I–vi–IV–V, minor i–VI–III–VII, dorian i–IV–i–VII.
+const PROGRESSIONS := {"major": [0, 5, 3, 4], "minor": [0, 5, 2, 6], "dorian": [0, 3, 0, 6]}
+
+
+## Frequency of scale degree `deg` (may exceed 7 → next octaves).
+static func _degree_hz(root: float, steps: Array, deg: int) -> float:
+	var octave := int(floor(deg / 7.0))
+	var semis: int = steps[posmod(deg, 7)] + 12 * octave
+	return root * pow(2.0, semis / 12.0)
+
+
+## 8-bar loop: soft bass, plucked chords and a melody walking the scale.
+## Runs on a worker thread; parameters come from the world's "music" entry.
 func _build_music() -> void:
-	var bpm := 112.0
+	var bpm := float(_music_params.get("tempo", 112.0))
+	var root := float(_music_params.get("root", 261.6))
+	var mode := String(_music_params.get("mode", "major"))
+	var lead := String(_music_params.get("lead", "triangle"))
+	var steps: Array = MODES.get(mode, MODES.major)
+	var prog: Array = PROGRESSIONS.get(mode, PROGRESSIONS.major)
 	var beat := 60.0 / bpm
 	var bars := 8
 	var total := int(bars * 4 * beat * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(total)
-	var chords := [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]]
-	var bass := [65.4, 55.0, 87.3, 98.0]
-	var melody := [0, 2, 4, 2, 7, 4, 2, 0, 9, 7, 4, 2, 4, 7, 9, 12]
-	var scale := [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5, 1174.7, 1318.5, 1396.9, 1568.0, 1760.0]
+	var melody := [0, 2, 4, 2, 7, 4, 2, 0, 9, 7, 4, 2, 4, 7, 9, 11]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
+	rng.seed = int(root * 10.0) + int(bpm)
 	for bar in bars:
-		var c: Array = chords[bar % 4]
+		var deg: int = prog[bar % 4]
 		var bar_start := int(bar * 4 * beat * MIX_RATE)
+		var bass_hz := _degree_hz(root, steps, deg) * 0.25
 		for b in 4:
 			var s := bar_start + int(b * beat * MIX_RATE)
-			_add_note(buf, s, bass[bar % 4] * (2.0 if b % 2 == 1 else 1.0), beat * 0.9, 0.22, "triangle")
-			for f in c:
-				_add_note(buf, s + int(beat * 0.5 * MIX_RATE), f, beat * 0.45, 0.06, "sine")
+			_add_note(buf, s, bass_hz * (2.0 if b % 2 == 1 else 1.0), beat * 0.9, 0.22, "triangle")
+			for k in 3:
+				_add_note(buf, s + int(beat * 0.5 * MIX_RATE), _degree_hz(root, steps, deg + k * 2), beat * 0.45, 0.06, "sine")
 		for e in 8:
 			if rng.randf() < 0.72:
-				var idx: int = melody[(bar * 8 + e) % melody.size()] % scale.size()
-				_add_note(buf, bar_start + int(e * beat * 0.5 * MIX_RATE), scale[idx], beat * 0.42, 0.07, "triangle")
+				var m: int = melody[(bar * 8 + e) % melody.size()]
+				_add_note(buf, bar_start + int(e * beat * 0.5 * MIX_RATE), _degree_hz(root * 2.0, steps, m), beat * 0.42, 0.06 if lead == "square_soft" else 0.07, lead)
 	_music_stream = _to_wav(buf, true)
 
 

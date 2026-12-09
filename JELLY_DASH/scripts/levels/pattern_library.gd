@@ -37,6 +37,11 @@ static func _normalize(p: Dictionary) -> Dictionary:
 		items.append(d)
 	out["items"] = items
 	out["coin_points"] = expand_coins(p.get("coins", []))
+	var dyn: Array = []
+	for it in items:
+		if ObstacleCatalog.is_dynamic(it) and not dyn.has(it.type):
+			dyn.append(String(it.type))
+	out["dynamic_types"] = dyn
 	return out
 
 
@@ -63,12 +68,25 @@ static func expand_coins(specs: Array) -> Array:
 	return pts
 
 
-func for_tier(tier: int) -> Array:
-	return patterns.filter(func(p): return tier in p.tiers)
+## Patterns for a tier, limited to those whose dynamic obstacle types are all
+## allowed in the current world (allowed_dynamic == null means "everything").
+func for_tier(tier: int, allowed_dynamic = null) -> Array:
+	return patterns.filter(func(p): return tier in p.tiers and _allowed(p, allowed_dynamic))
 
 
-func pick(tier: int, rng: RandomNumberGenerator) -> Dictionary:
-	var pool := for_tier(tier)
+static func _allowed(p: Dictionary, allowed_dynamic) -> bool:
+	if allowed_dynamic == null:
+		return true
+	for t in p.dynamic_types:
+		if not allowed_dynamic.has(t):
+			return false
+	return true
+
+
+func pick(tier: int, rng: RandomNumberGenerator, allowed_dynamic = null) -> Dictionary:
+	var pool := for_tier(tier, allowed_dynamic)
+	if pool.is_empty():
+		pool = for_tier(tier)
 	if pool.is_empty():
 		pool = patterns
 	if pool.size() > 1:

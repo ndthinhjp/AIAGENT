@@ -180,3 +180,22 @@ func test_milestone_pays_coins_once() -> void:
 	check_eq(SaveManager.get_total_coins() - before, Game.MILESTONE_COINS, "milestone coins saved")
 	check_eq(g.coins_picked, 0, "milestone coins do not count as pickups")
 	_teardown(g)
+
+
+func test_dynamic_obstacle_shapes_follow_catalog() -> void:
+	var g := _setup()
+	await frames(2)
+	var o: Obstacle = g.generator._take_obstacle("drop")
+	var it := {"type": "drop", "x": 300.0, "trigger": 100.0, "fall": 200.0}
+	o.configure(it, g.player.ground_y)
+	o.player_x = 200.0
+	# s = player_x - (position.x - item.x) = 200 - (100 - 300) = 400 -> landed.
+	o.position = Vector2(100.0, g.player.ground_y)
+	o.tick(DT, 400.0, 1280.0)
+	var cs: CollisionShape2D = o._shapes[0]
+	var hb: Rect2 = ObstacleCatalog.hitboxes_at(it, 400.0)[0].rect
+	check_near(cs.position.y, -(hb.position.y + hb.size.y * 0.5), 0.01, "landed drop shape on the ground")
+	o.position = Vector2(500.0, g.player.ground_y)   # s = 0 -> still hanging
+	o.tick(DT, 400.0, 1280.0)
+	check(cs.position.y < -ObstacleCatalog.DROP_START, "hanging drop shape far above Jelly")
+	_teardown(g)

@@ -4,6 +4,7 @@ extends Control
 ## Vector icon set for JELLY DASH (crisp at any size, follows the design tokens).
 ## glyph: play pause home restart gear coin music sound sound_off vibrate globe
 ##        shop trophy close check lock flag_vn flag_us hand star shield
+##        gift map arrow_left arrow_right ad
 
 @export var glyph := "": set = set_glyph
 @export var color := Color.WHITE: set = set_color
@@ -148,6 +149,31 @@ func _draw() -> void:
 			DrawKit.fill(self, palm, skin)
 			DrawKit.fill(self, finger, skin)
 			DrawKit.rrect(self, Rect2(c + Vector2(-7, -42) * u, Vector2(10, 9) * u), 4 * u, Color.WHITE)
+		"gift":
+			DrawKit.rrect(self, Rect2(c + Vector2(-36, -8) * u, Vector2(72, 48) * u), 8 * u, color)
+			DrawKit.rrect(self, Rect2(c + Vector2(-42, -24) * u, Vector2(84, 20) * u), 7 * u, color)
+			DrawKit.rrect(self, Rect2(c + Vector2(-6, -24) * u, Vector2(12, 64) * u), 3 * u, shade)
+			for sx in [-1, 1]:
+				draw_arc(c + Vector2(sx * 13, -32) * u, 11 * u, 0, TAU, 20, color, 7 * u, true)
+		"map":
+			var pin := c + Vector2(0, -8) * u
+			var drop := PackedVector2Array()
+			for i in 25:
+				var a := PI * 0.15 + (PI * 1.7) * i / 24.0 + PI * 0.5
+				drop.append(pin + Vector2(cos(a), sin(a)) * 30 * u)
+			drop.append(pin + Vector2(0, 46) * u)
+			DrawKit.fill(self, drop, color)
+			DrawKit.circle(self, pin, 12 * u, shade if shade.a > 0.3 else Color(0, 0, 0, 0.25))
+		"arrow_left", "arrow_right":
+			var d := -1.0 if glyph == "arrow_left" else 1.0
+			var pts := PackedVector2Array([c + Vector2(-14 * d, -30) * u, c + Vector2(18 * d, 0) * u, c + Vector2(-14 * d, 30) * u])
+			draw_polyline(pts, color, 16 * u, true)
+			for p in pts:
+				DrawKit.circle(self, p, 8 * u, color)
+		"ad":
+			DrawKit.rrect(self, Rect2(c + Vector2(-44, -30) * u, Vector2(88, 60) * u), 12 * u, color)
+			var tri := PackedVector2Array([c + Vector2(-12, -16) * u, c + Vector2(18, 0) * u, c + Vector2(-12, 16) * u])
+			DrawKit.fill(self, tri, shade if shade.a > 0.3 else DesignTokens.INK)
 		"star":
 			DrawKit.fill(self, DrawKit.star_points(c, 44 * u, 20 * u), color)
 		"shield":

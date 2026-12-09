@@ -45,6 +45,8 @@ var combo := 0
 var best_combo := 0
 var _combo_timer := 0.0
 var _next_milestone := MILESTONE_M
+var patterns_cleared := 0
+var world_id := "jelly_land"
 var score := 0
 var run_id := ""
 var best_at_start := 0
@@ -113,6 +115,9 @@ func reset_run() -> void:
 	run_id = SaveManager.new_run_id()
 	best_at_start = SaveManager.get_best_score()
 	generator.tutorial_mode = not SaveManager.is_tutorial_completed()
+	patterns_cleared = 0
+	_apply_world(SaveManager.get_selected_world())
+	player.apply_skin(SaveManager.get_selected_skin())
 	generator.reset()
 	player.reset_for_run()
 	_layout()
@@ -237,6 +242,7 @@ func _on_pattern_cleared(_id: String) -> void:
 	if state != State.RUNNING:
 		return
 	var extra := _bump_combo()
+	patterns_cleared += 1
 	bonus += PATTERN_SCORE + extra
 	effects.popup("+%d" % (PATTERN_SCORE + extra), player.position + Vector2(0, -120), DesignTokens.WHITE)
 	if tutorial.is_active():
@@ -282,11 +288,29 @@ func _finish_run() -> void:
 		return
 	state = State.OVER
 	_update_score()
-	var is_best := SaveManager.finish_run(run_id, score, distance_m(), coins)
+	var claimable_before := Achievements.claimable_count(SaveManager)
+	var is_best := SaveManager.finish_run(run_id, score, distance_m(), coins,
+		{"picked": coins_picked, "patterns": patterns_cleared, "combo": best_combo})
 	AudioManager.play("new_best" if is_best else "game_over")
 	if is_best:
 		effects.burst("confetti", Vector2(get_viewport_rect().size.x * 0.5, get_viewport_rect().size.y * 0.3))
 	game_over.show_results(score, SaveManager.get_best_score(), coins, distance_m(), is_best)
+	var notice := ""
+	if not SaveManager.last_unlocked_worlds.is_empty():
+		notice = LanguageManager.text("NOTICE_WORLD_UNLOCKED", {"value": WorldData.world_name(SaveManager.last_unlocked_worlds[-1])})
+		AudioManager.play("unlock")
+	elif Achievements.claimable_count(SaveManager) > claimable_before:
+		notice = LanguageManager.text("NOTICE_ACHIEVEMENT")
+	game_over.set_notice(notice)
+
+
+## World look, hazard theme, obstacle set and music.
+func _apply_world(id: String) -> void:
+	world_id = id if WorldData.has(id) else "jelly_land"
+	background.set_world(world_id)
+	Obstacle.theme = WorldData.get_world(world_id).get("hazard", {})
+	generator.allowed_dynamic = WorldData.hazards(world_id)
+	AudioManager.play_world_music(world_id)
 
 
 # ------------------------------------------------------------------ combo & milestones

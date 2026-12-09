@@ -1,0 +1,20 @@
+{
+	"version": 1,
+	"_doc": "stat: a SaveManager stat key, or best_score / best_distance / skins_owned / worlds_unlocked. Reward in coins, paid once (idempotent grant 'ach_<id>').",
+	"achievements": [
+		{"id": "first_steps", "stat": "runs", "goal": 1, "reward": 50, "icon": "play"},
+		{"id": "regular", "stat": "runs", "goal": 25, "reward": 150, "icon": "restart"},
+		{"id": "runner", "stat": "distance_total", "goal": 2000, "reward": 150, "icon": "play"},
+		{"id": "marathon", "stat": "distance_total", "goal": 20000, "reward": 500, "icon": "play"},
+		{"id": "coin_hunter", "stat": "coins_collected", "goal": 200, "reward": 100, "icon": "coin"},
+		{"id": "coin_master", "stat": "coins_collected", "goal": 2000, "reward": 400, "icon": "coin"},
+		{"id": "score_500", "stat": "best_score", "goal": 500, "reward": 150, "icon": "trophy"},
+		{"id": "score_2000", "stat": "best_score", "goal": 2000, "reward": 500, "icon": "trophy"},
+		{"id": "combo_10", "stat": "best_combo", "goal": 10, "reward": 100, "icon": "star"},
+		{"id": "combo_25", "stat": "best_combo", "goal": 25, "reward": 300, "icon": "star"},
+		{"id": "obstacle_pro", "stat": "patterns_cleared", "goal": 150, "reward": 250, "icon": "shield"},
+		{"id": "fashion", "stat": "skins_owned", "goal": 5, "reward": 300, "icon": "shop"},
+		{"id": "explorer", "stat": "worlds_unlocked", "goal": 5, "reward": 600, "icon": "map"},
+		{"id": "loyal", "stat": "daily_claims", "goal": 7, "reward": 300, "icon": "gift"}
+	]
+}

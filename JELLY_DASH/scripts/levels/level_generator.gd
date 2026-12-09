@@ -17,6 +17,8 @@ var player_x := 260.0
 var ground_y := 600.0
 var view_width := 1280.0
 var tutorial_mode := false
+## Dynamic obstacle types allowed in the current world (null = all).
+var allowed_dynamic = null
 
 var _pools := {}
 var _coin_pool: Array[Coin] = []
@@ -96,6 +98,7 @@ func advance(delta: float, speed: float, elapsed: float) -> void:
 	var dx := speed * delta
 	for o in active_obstacles:
 		o.position.x -= (speed + o.extra_speed) * delta
+		o.player_x = player_x
 		o.tick(delta, speed, view_width)
 	for c in active_coins:
 		c.position.x -= dx
@@ -122,7 +125,7 @@ func advance(delta: float, speed: float, elapsed: float) -> void:
 
 func _spawn_next(speed: float, elapsed: float) -> void:
 	var tier := 0 if tutorial_mode else difficulty.tier_at(elapsed)
-	var pattern := library.pick(tier, rng)
+	var pattern := library.pick(tier, rng, allowed_dynamic)
 	var origin := view_width + 140.0 + _distance_to_next
 	# Moving hazards are placed so that they are exactly where the validator
 	# assumed when Jelly reaches the pattern start.

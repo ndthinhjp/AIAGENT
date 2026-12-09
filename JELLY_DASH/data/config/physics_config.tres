@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="JellyPhysicsConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/physics_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+run_speed = 430.0
+jump_initial_velocity = 900.0
+hold_lift_force = 2350.0
+hold_max_duration = 0.55
+max_jump_height = 300.0
+max_air_time = 1.4
+gravity = 3000.0
+fall_gravity_multiplier = 1.6
+max_fall_speed = 1700.0
+coyote_time = 0.08
+jump_buffer_time = 0.12
+hitbox_size = Vector2(62, 56)

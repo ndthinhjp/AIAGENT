@@ -1,0 +1,10 @@
+# Godot
+.godot/
+*.translation
+export/android/*.apk
+export/android/*.aab
+export/web/
+*.tmp
+# OS
+.DS_Store
+Thumbs.db

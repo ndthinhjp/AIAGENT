@@ -2,6 +2,7 @@ extends SceneTree
 ## Render statistics per world (needs a display / Xvfb): draw calls, canvas
 ## items and FPS while the bot plays. Software GL under Xvfb is far slower than
 ## a phone GPU, so FPS here is a lower bound; draw calls are the useful number.
+## Optional: RS_WORLDS=tet,merry_christmas to measure only some worlds.
 ## xvfb-run godot --path . --rendering-driver opengl3 --script res://tools/render_stats.gd
 
 func _initialize() -> void:
@@ -13,9 +14,13 @@ func _run() -> void:
 	sm.save_path = "user://render_stats_save.json"
 	sm.data = sm.default_data()
 	sm.data.tutorial_completed = true
+	root.get_node("SeasonalEvents").config_override = {"free_play": true}
 	load("res://scripts/ui/ui_theme.gd").install()
 	var worlds: Array = load("res://scripts/levels/world_data.gd").order()
 	print("world          fps   draw_calls(avg/max)  objects_in_frame(max)")
+	var only := OS.get_environment("RS_WORLDS")
+	if only != "":
+		worlds = Array(only.split(","))
 	for w in worlds:
 		sm.data.world_progress = {"unlocked": worlds.duplicate(), "selected": w}
 		var game = load("res://scenes/game/game.tscn").instantiate()

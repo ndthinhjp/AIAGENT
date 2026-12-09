@@ -44,6 +44,9 @@ static func default_data() -> Dictionary:
 		"language": "",
 		"tutorial_completed": false,
 		"run_ledger": {},
+		"events": {},
+		"cosmetics": {"owned": [], "trail": "", "home_decor": ""},
+		"clock": {"last_seen": 0},
 	}
 
 
@@ -146,10 +149,11 @@ static func sanitize(d: Dictionary) -> Dictionary:
 	var wp = out.world_progress
 	var unlocked: Array = ["jelly_land"]
 	for w in wp.get("unlocked", []):
-		if typeof(w) == TYPE_STRING and WorldData.has(w) and not unlocked.has(w):
+		if typeof(w) == TYPE_STRING and WorldData.has(w) and not WorldData.is_seasonal(w) and not unlocked.has(w):
 			unlocked.append(w)
 	var sel = wp.get("selected", "jelly_land")
-	out.world_progress = {"unlocked": unlocked, "selected": sel if typeof(sel) == TYPE_STRING and unlocked.has(sel) else "jelly_land"}
+	var sel_ok: bool = typeof(sel) == TYPE_STRING and (unlocked.has(sel) or WorldData.is_seasonal(sel))
+	out.world_progress = {"unlocked": unlocked, "selected": sel if sel_ok else "jelly_land"}
 	var ach := {}
 	for k in out.achievements:
 		if typeof(out.achievements[k]) == TYPE_DICTIONARY:
@@ -168,6 +172,44 @@ static func sanitize(d: Dictionary) -> Dictionary:
 				clean[f] = maxi(int(e.get(f, 0)), 0)
 			ledger[str(k)] = clean
 	out.run_ledger = ledger
+	# Seasonal events: progress per event (season, item counts, missions claimed).
+	var evs := {}
+	for k in out.events:
+		var e = out.events[k]
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var items := {}
+		var raw_items = e.get("items", {})
+		if typeof(raw_items) == TYPE_DICTIONARY:
+			for it in raw_items:
+				if typeof(raw_items[it]) in [TYPE_INT, TYPE_FLOAT]:
+					items[str(it)] = maxi(int(raw_items[it]), 0)
+		var claimed := []
+		var raw_claimed = e.get("claimed", [])
+		if typeof(raw_claimed) == TYPE_ARRAY:
+			for c in raw_claimed:
+				if typeof(c) == TYPE_STRING and not claimed.has(c):
+					claimed.append(c)
+		var num := func(v): return maxi(int(v), 0) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else 0
+		evs[str(k)] = {"season": str(e.get("season", "")), "items": items,
+			"obstacles": num.call(e.get("obstacles", 0)), "best_score": num.call(e.get("best_score", 0)), "claimed": claimed}
+	out.events = evs
+	var cos = out.cosmetics
+	var owned := []
+	var raw_owned = cos.get("owned", [])
+	if typeof(raw_owned) != TYPE_ARRAY:
+		raw_owned = []
+	for c in raw_owned:
+		if typeof(c) == TYPE_STRING and not owned.has(c):
+			owned.append(c)
+	var clean_cos := {"owned": owned, "trail": "", "home_decor": ""}
+	for slot in ["trail", "home_decor"]:
+		var v = cos.get(slot, "")
+		if typeof(v) == TYPE_STRING and owned.has(v):
+			clean_cos[slot] = v
+	out.cosmetics = clean_cos
+	var ls = out.clock.get("last_seen", 0)
+	out.clock = {"last_seen": maxi(int(ls), 0) if typeof(ls) in [TYPE_INT, TYPE_FLOAT] else 0}
 	return out
 
 
@@ -350,7 +392,7 @@ func get_selected_skin() -> String:
 
 ## Buys a skin: checks the catalog price, spends coins, unlocks. Idempotent.
 func buy_skin(id: String) -> bool:
-	if is_skin_owned(id) or not SkinCatalog.has(id):
+	if is_skin_owned(id) or not SkinCatalog.has(id) or SkinCatalog.is_event_skin(id):
 		return false
 	if not spend_coins(SkinCatalog.price(id)):
 		return false
@@ -378,8 +420,21 @@ func get_selected_world() -> String:
 	return String(data.world_progress.selected)
 
 
+## Distance worlds unlock for good; seasonal worlds are open while their event
+## is (schedule or special-mode config, see SeasonalEventManager).
 func is_world_unlocked(id: String) -> bool:
+	if WorldData.is_seasonal(id):
+		var tree := Engine.get_main_loop() as SceneTree
+		var se: Node = tree.root.get_node_or_null("SeasonalEvents") if tree else null
+		return se != null and se.is_world_available(id)
 	return data.world_progress.unlocked.has(id)
+
+
+## The world to actually play: the selection, or Jelly Land when a seasonal
+## world's event has closed since it was picked.
+func get_playable_world() -> String:
+	var w := get_selected_world()
+	return w if WorldData.has(w) and is_world_unlocked(w) else "jelly_land"
 
 
 func select_world(id: String) -> bool:

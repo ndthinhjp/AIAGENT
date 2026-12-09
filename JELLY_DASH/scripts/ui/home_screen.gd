@@ -23,6 +23,10 @@ var _shop: ShopPanel
 var _daily: DailyPanel
 var _achievements: AchievementsPanel
 var _worlds: WorldPanel
+var _events: EventPanel
+var _event_btn: CandyButton
+var _event_dot: Control
+var _decor: HomeDecor
 var _world_btn: CandyButton
 var _daily_dot: Control
 var _ach_dot: Control
@@ -34,6 +38,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg = ParallaxWorld.new()
 	add_child(_bg)
+	_decor = HomeDecor.new()
+	add_child(_decor)
 	_jelly_glow = Node2D.new()
 	add_child(_jelly_glow)
 	_jelly_glow.draw.connect(_draw_glow)
@@ -61,6 +67,11 @@ func _ready() -> void:
 	gift.tapped.connect(func(): _daily.open())
 	top.add_child(gift)
 	_daily_dot = _dot(gift)
+	# Seasonal event (shown while an event is open or has rewards to claim).
+	_event_btn = CandyButton.icon("star", "sky", 88)
+	_event_btn.tapped.connect(func(): _events.open_event())
+	top.add_child(_event_btn)
+	_event_dot = _dot(_event_btn)
 	top.add_child(UiKit.spacer())
 	var pill := UiKit.coin_pill()
 	pill[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -131,7 +142,11 @@ func _ready() -> void:
 	_worlds = WorldPanel.new()
 	add_child(_worlds)
 	_worlds.world_selected.connect(func(_id): _apply_selection())
-	_panels = [_shop, _daily, _achievements, _worlds, _settings]
+	_events = EventPanel.new()
+	add_child(_events)
+	_events.claimed.connect(_on_event_reward)
+	_events.closed.connect(_apply_selection)
+	_panels = [_shop, _daily, _achievements, _worlds, _events, _settings]
 	_apply_selection()
 
 	get_viewport().size_changed.connect(_layout)
@@ -158,6 +173,9 @@ func _layout() -> void:
 	_jelly.position = Vector2(vp.x * 0.74, ground)
 	_jelly_glow.position = _jelly.position
 	_jelly_glow.queue_redraw()
+	_decor.view = vp
+	_decor.jelly_pos = Vector2(vp.x * 0.74, ground)
+	_decor.queue_redraw()
 
 
 func _draw_glow() -> void:
@@ -172,6 +190,10 @@ func _refresh_stats() -> void:
 	if _daily:
 		_daily_dot.visible = _daily.has_claimable()
 		_ach_dot.visible = Achievements.claimable_count(SaveManager) > 0
+	if _event_btn:
+		var claimable := SeasonalEvents.claimable_count()
+		_event_btn.visible = not SeasonalEvents.active_events().is_empty() or claimable > 0
+		_event_dot.visible = claimable > 0
 
 
 ## Notification dot on a round button.
@@ -189,12 +211,23 @@ func _dot(host: Control) -> Control:
 
 ## Applies the selected world + skin to the backdrop, Jelly and world button.
 func _apply_selection() -> void:
-	var w := SaveManager.get_selected_world()
+	var w := SaveManager.get_playable_world()
 	_bg.set_world(w)
 	_jelly.apply_skin(SaveManager.get_selected_skin())
+	_decor.set_decor(SeasonalEvents.equipped("home_decor"))
 	_world_btn.set_label_key(WorldData.world_name(w))
 	AudioManager.play_world_music(w)
 	_refresh_stats()
+
+
+func _on_event_reward(got: Dictionary) -> void:
+	_refresh_stats()
+	if got.has("skin"):
+		_show_toast(LanguageManager.text("EVENT_GOT_ITEM", {"value": LanguageManager.text(SkinCatalog.name_key(String(got.skin)))}))
+	elif got.has("cosmetic"):
+		_show_toast(LanguageManager.text("EVENT_GOT_ITEM", {"value": LanguageManager.text("COS_" + String(got.cosmetic).to_upper())}))
+	else:
+		_show_toast(LanguageManager.text("REWARD_GOT", {"value": int(got.get("coins", 0))}))
 
 
 func _on_reward(amount: int) -> void:

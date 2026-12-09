@@ -18,6 +18,23 @@ func _fits(p: ModalPanel, what: String) -> void:
 		check(m.y <= MAX.y, "%s fits 720 tall (%d)" % [what, m.y])
 
 
+## No visible Label/Button may show a raw translation key (e.g. a key put in a
+## label with auto-translate disabled, as the 0.7.0 "seasonal" ribbon did).
+func _no_raw_keys(root: Node, what: String) -> void:
+	var re := RegEx.create_from_string("^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$")
+	var bad: Array = []
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		if not (n is Label or n is Button) or not n.is_visible_in_tree():
+			continue
+		var shown: String = n.atr(n.text) if n.can_auto_translate() else n.text
+		if re.search(shown.strip_edges()) != null:
+			bad.append(shown)
+	check(bad.is_empty(), "%s shows no raw keys %s" % [what, bad])
+
+
 ## Hosts the scene in a fixed 1280×720 viewport (headless windows are square).
 func _host(n: Node) -> SubViewport:
 	var vp := SubViewport.new()
@@ -54,19 +71,27 @@ func test_home_panels_fit_both_languages() -> void:
 		lm.set_language(lang, false)
 		await frames(2)
 		var panels := {"settings": home._settings, "shop": home._shop, "daily": home._daily,
-				"achievements": home._achievements, "worlds": home._worlds}
+				"achievements": home._achievements, "worlds": home._worlds, "events": home._events}
 		for k in panels:
 			var p: ModalPanel = panels[k]
 			p.open()
 			await frames(2)
 			_fits(p, "%s [%s]" % [k, lang])
+			_no_raw_keys(p, "%s [%s]" % [k, lang])
 			p.close()
 		home._shop.open()
 		for g in SkinCatalog.groups():
 			home._shop._show_group(g)
 			await frames(1)
 			_fits(home._shop, "shop/%s [%s]" % [g, lang])
+			_no_raw_keys(home._shop, "shop/%s [%s]" % [g, lang])
 		home._shop.close()
+		for ev in SeasonalEvents.all_events():
+			home._events.open_event(String(ev.id))
+			await frames(2)
+			_fits(home._events, "events/%s [%s]" % [ev.id, lang])
+			_no_raw_keys(home._events, "events/%s [%s]" % [ev.id, lang])
+			home._events.close()
 	vp.queue_free()
 	_cleanup()
 

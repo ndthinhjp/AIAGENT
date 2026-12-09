@@ -6,6 +6,8 @@ const RADIUS := 19.0
 const PICKUP_RADIUS := 27.0
 
 var collected := false
+## "coin" or a seasonal event item (see EventItemArt / data/events/events.json).
+var kind := "coin"
 var _time := 0.0
 var _art: Node2D
 
@@ -25,7 +27,8 @@ func _init() -> void:
 	_art.draw.connect(_draw_art)
 
 
-func reset(phase: float) -> void:
+func reset(phase: float, item_kind: String = "coin") -> void:
+	kind = item_kind
 	collected = false
 	visible = true
 	_time = phase
@@ -40,6 +43,9 @@ func tick(delta: float) -> void:
 
 
 func _draw_art() -> void:
+	if kind != "coin":
+		EventItemArt.draw(_art, kind, Vector2.ZERO, RADIUS, _time)
+		return
 	var spin := cos(_time * 3.2)
 	CoinArt.draw_coin(_art, Vector2.ZERO, RADIUS, spin)
 	var tw := fposmod(_time * 0.9, 1.0)

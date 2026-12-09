@@ -17,6 +17,7 @@ var _layers: Array = []   # [{node, factor, vp, drawer, band, sprites}]
 var _sky: Node2D          # the sky layer's drawer (kept for compatibility)
 var _ambient: CPUParticles2D
 var bake_scale := 1.0
+var fx: SeasonalFx
 
 
 func _ready() -> void:
@@ -25,12 +26,26 @@ func _ready() -> void:
 	_add_layer(0.06, _draw_clouds, func(): return Vector2(0.0, ground_y * 0.62))
 	_add_layer(0.16, _draw_far_hills, func(): return Vector2(ground_y - 270.0, ground_y + 12.0))
 	_add_layer(0.38, _draw_mid_hills, func(): return Vector2(ground_y - 350.0, ground_y + 12.0))
-	_add_layer(0.7, _draw_bushes, func(): return Vector2(ground_y - 80.0, ground_y + 34.0))
+	_add_layer(0.7, _draw_bushes, func(): return Vector2(ground_y - (140.0 if art() != "" else 80.0), ground_y + 34.0))
 	_add_layer(1.0, _draw_ground, func(): return Vector2(ground_y - 12.0, maxf(view_size.y, ground_y + 200.0) + 40.0))
+	fx = SeasonalFx.new()
+	add_child(fx)
+	fx.setup(self)
 	_ambient = CPUParticles2D.new()
 	_ambient.texture = DrawKit.soft_circle_texture()
 	add_child(_ambient)
 	_setup_ambient()
+
+
+## Seasonal art style of the current world ("" for the regular worlds).
+func art() -> String:
+	return String(palette.get("art", ""))
+
+
+## Celebration burst (Tết sky fireworks); no-op in other worlds.
+func celebrate() -> void:
+	if fx:
+		fx.celebrate()
 
 
 ## Switches the whole backdrop to another world (palette, decor, ambient).
@@ -40,6 +55,7 @@ func set_world(id: String) -> void:
 	if _sky == null:
 		return
 	_setup_ambient()
+	fx.setup(self)
 	set_view(view_size, ground_y)
 
 
@@ -59,6 +75,7 @@ func _setup_ambient() -> void:
 	p.preprocess = 6.0
 	var g := Gradient.new()
 	var cols: Array = palette.sprinkles
+	p.color_initial_ramp = null
 	match String(palette.get("ambient", "petals")):
 		"petals":
 			p.amount = 14
@@ -111,6 +128,39 @@ func _setup_ambient() -> void:
 			p.scale_amount_max = 0.25
 			g.set_color(0, Color(1, 1, 1, 0.0))
 			g.add_point(0.15, Color(1, 1, 1, 0.95))
+			g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
+		"snow_soft":
+			# Light, small, slow flakes: atmosphere only, never hiding Jelly or hazards.
+			p.amount = 30
+			p.direction = Vector2(-0.35, 1)
+			p.spread = 18.0
+			p.initial_velocity_min = 28.0
+			p.initial_velocity_max = 60.0
+			p.scale_amount_min = 0.07
+			p.scale_amount_max = 0.16
+			g.set_color(0, Color(1, 1, 1, 0.0))
+			g.add_point(0.15, Color(1, 1, 1, 0.75))
+			g.add_point(0.8, Color(1, 1, 1, 0.6))
+			g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
+		"petals_tet":
+			# Mai (yellow) and đào (pink) petals drifting; each petal gets one of the two colours.
+			p.amount = 18
+			p.direction = Vector2(-1, 0.45)
+			p.spread = 20.0
+			p.initial_velocity_min = 40.0
+			p.initial_velocity_max = 75.0
+			p.scale_amount_min = 0.12
+			p.scale_amount_max = 0.22
+			p.angular_velocity_min = -90.0
+			p.angular_velocity_max = 90.0
+			var pick := Gradient.new()
+			pick.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+			pick.set_color(0, Color("#ffd21f"))
+			pick.set_color(1, Color("#ff9ec4"))
+			pick.set_offset(1, 0.5)
+			p.color_initial_ramp = pick
+			g.set_color(0, Color(1, 1, 1, 0.0))
+			g.add_point(0.15, Color(1, 1, 1, 0.9))
 			g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
 	p.color_ramp = g
 	p.emitting = true
@@ -245,6 +295,13 @@ func _hill_poly(ox: float, base: float, terms: Array, bottom: float) -> PackedVe
 
 
 func _draw_far_hills(ci: CanvasItem, ox: float) -> void:
+	match art():
+		"christmas":
+			SeasonalScenery.xmas_far(self, ci, ox)
+			return
+		"tet":
+			SeasonalScenery.tet_far(self, ci, ox)
+			return
 	var base := ground_y - 150.0
 	var terms := [[3, 60, 0.3], [5, 28, 1.7], [9, 12, 0.6]]
 	DrawKit.fill(ci, _hill_poly(ox, base + 8, terms, ground_y + 10), C("hill_far_shade"))
@@ -252,6 +309,13 @@ func _draw_far_hills(ci: CanvasItem, ox: float) -> void:
 
 
 func _draw_mid_hills(ci: CanvasItem, ox: float) -> void:
+	match art():
+		"christmas":
+			SeasonalScenery.xmas_mid(self, ci, ox)
+			return
+		"tet":
+			SeasonalScenery.tet_mid(self, ci, ox)
+			return
 	var base := ground_y - 70.0
 	var terms := [[4, 42, 2.1], [7, 18, 0.4]]
 	DrawKit.fill(ci, _hill_poly(ox, base, terms, ground_y + 10), C("hill_mid"))
@@ -361,6 +425,13 @@ func _draw_crystals(ci: CanvasItem, foot: Vector2, r: RandomNumberGenerator, col
 
 
 func _draw_bushes(ci: CanvasItem, ox: float) -> void:
+	match art():
+		"christmas":
+			SeasonalScenery.xmas_near(self, ci, ox)
+			return
+		"tet":
+			SeasonalScenery.tet_near(self, ci, ox)
+			return
 	var r := _rng(37)
 	for i in 14:
 		var x := ox + i * TILE / 14.0 + r.randf_range(0, 80)
@@ -380,6 +451,13 @@ func _draw_bushes(ci: CanvasItem, ox: float) -> void:
 
 
 func _draw_ground(ci: CanvasItem, ox: float) -> void:
+	match art():
+		"christmas":
+			SeasonalScenery.xmas_ground(self, ci, ox)
+			return
+		"tet":
+			SeasonalScenery.tet_ground(self, ci, ox)
+			return
 	var bottom := maxf(view_size.y, ground_y + 200.0) + 40.0
 	# Soil
 	DrawKit.fill(ci, PackedVector2Array([Vector2(ox, ground_y + 10), Vector2(ox + TILE, ground_y + 10), Vector2(ox + TILE, bottom), Vector2(ox, bottom)]), C("soil"))

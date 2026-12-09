@@ -1,6 +1,22 @@
-# JELLY DASH – Test Report (0.6.0)
+# JELLY DASH – Test Report (0.7.0)
 
-Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
+Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
+
+## 0b. 0.7.0 — Thế giới sự kiện mùa (Giáng Sinh, Tết Nguyên Đán)
+
+| Hạng mục | Kết quả |
+|---|---|
+| Test tự động | **85 test / 3.028 check, 0 lỗi** (+10 test `test_seasonal_events.gd`) · bố cục UI (Xvfb): **92 check, 0 lỗi** (thêm bảng Sự kiện, từng tab sự kiện, nhóm skin Lễ hội; kiểm tra không còn key dịch thô hiển thị) |
+| Lịch & cấu hình | khung hằng năm (kể cả qua năm mới), khoảng ngày theo năm (Tết 2026–2030), tắt toàn cục / từng sự kiện, `free_play` |
+| Nhiệm vụ & phần thưởng | tiến độ, nhận thưởng 1 lần, skin trùng → xu, sang mùa mới reset nhiệm vụ nhưng giữ phần thưởng, tự trao nhiệm vụ xong mà chưa nhận |
+| Đồng hồ | lùi đồng hồ > 36 h không mở được sự kiện đã đóng; chỉnh đồng hồ tiến lên khi offline **không** phát hiện được (đã ghi rõ, không tuyên bố chống gian lận) |
+| Save | sanitize dữ liệu sự kiện/cosmetic/clock hỏng; thế giới mùa không lọt vào danh sách mở khóa vĩnh viễn |
+| Hitbox | vật cản theo mùa vẽ phủ đúng hitbox của `ObstacleCatalog` (kiểm bằng hình học + ảnh gallery); hitbox và pattern không đổi nên validator 30 pattern vẫn áp dụng |
+| Ảnh review (vi + en) | gameplay 2 map, gallery vật cản + vật phẩm, 8 skin, chọn thế giới (7 thẻ), bảng Sự kiện, Shop nhóm Lễ hội, trang trí Home |
+| Render (Xvfb + llvmpipe) | Giáng Sinh ~270, Tết ~340–480 draw call/khung (5 map gốc ~220). Hiệu ứng động gom 1 draw call |
+| Chưa kiểm thử | máy thật (FPS, âm thanh, cảm ứng); vật cản "Xe Hội Xuân" chưa làm |
+
+Lỗi phát hiện & sửa trong 0.7.0: shop nhóm Lễ hội tràn màn hình tiếng Việt; câu đối bị cắt chữ; cổ áo dài che miệng Jelly; ảnh panel chụp khi đang mờ dần; nhãn "Sự kiện mùa" hiện key thô và tên thế giới dài tràn thẻ (đã thêm test chặn); hiệu ứng mùa tốn ~400 draw call (đã gom batch).
 
 ## 0a. 0.6.0 — Godot 4.5.1 + AdMob
 

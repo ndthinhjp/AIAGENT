@@ -50,9 +50,13 @@ func apply_skin(id: String) -> void:
 	view.apply_skin(id)
 	var sk := SkinCatalog.get_skin(id)
 	var kind := String(sk.get("trail", "dots"))
+	# Event cosmetic trail (owned reward, equipped in the event panel) wins.
+	match SeasonalEvents.equipped("trail"):
+		"trail_christmas": kind = "snowflakes"
+		"trail_spring": kind = "petals"
 	var c := view.body_color
 	var g := Gradient.new()
-	trail.texture = DrawKit.sparkle_texture() if kind in ["stars", "sparkles"] else DrawKit.soft_circle_texture()
+	trail.texture = DrawKit.sparkle_texture() if kind in ["stars", "sparkles", "snowflakes"] else DrawKit.soft_circle_texture()
 	match kind:
 		"rainbow":
 			g.set_color(0, Color("#ff5f7e", 0.85))
@@ -63,6 +67,14 @@ func apply_skin(id: String) -> void:
 		"stars", "sparkles":
 			g.set_color(0, Color("#fff6c2", 0.95))
 			g.set_color(1, Color(c.lightened(0.3), 0.0))
+		"snowflakes":
+			g.set_color(0, Color(1, 1, 1, 0.95))
+			g.add_point(0.5, Color("#bfe9ff", 0.8))
+			g.set_color(g.get_point_count() - 1, Color("#8fd3ff", 0.0))
+		"petals":
+			g.set_color(0, Color("#ffd21f", 0.95))
+			g.add_point(0.5, Color("#ff9ec4", 0.85))
+			g.set_color(g.get_point_count() - 1, Color("#ff9ec4", 0.0))
 		"hearts":
 			g.set_color(0, Color("#ff6fa8", 0.85))
 			g.set_color(1, Color("#ffb3d4", 0.0))
@@ -215,7 +227,7 @@ func _on_land(impact: float) -> void:
 	dust.restart()
 	dust.emitting = true
 	if impact > 500.0:
-		AudioManager.play("land", 0.08, -4.0)
+		AudioManager.play(AudioManager.land_sound, 0.08, -4.0)
 	landed.emit(impact)
 
 

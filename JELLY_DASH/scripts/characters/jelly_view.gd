@@ -25,6 +25,9 @@ var skin_id := "classic"
 var pattern := "none"
 var accessory := "none"
 var _spot_color := Color.WHITE
+## Áo dài skins: garment and trim colours.
+var _garment := Color("#d4202a")
+var _trim := Color("#f5c542")
 var _alpha := 0.97
 var _deco_rng := RandomNumberGenerator.new()
 
@@ -37,6 +40,8 @@ func apply_skin(id: String) -> void:
 	_alpha = float(sk.get("alpha", 0.97))
 	var c := Color(sk.color)
 	_spot_color = Color(sk.spot_color) if sk.has("spot_color") else c.lightened(0.45)
+	_garment = Color(sk.get("garment", "#d4202a"))
+	_trim = Color(sk.get("trim", "#f5c542"))
 	set_body_color(c)
 
 
@@ -145,11 +150,53 @@ func _draw_pattern(a: float, b: float) -> void:
 		"swirl":
 			for k in 3:
 				draw_arc(Vector2((k - 1) * a * 0.55, -b * 0.4), b * 0.25, PI, TAU, 10, Color(body_color.lightened(0.4), 0.8), 4.0, true)
+		"ao_dai":
+			_draw_ao_dai(a, b)
+		"snow_sparkle":
+			for i in 5:
+				var p := Vector2(_deco_rng.randf_range(-0.7, 0.7) * a, -_deco_rng.randf_range(0.25, 1.6) * b)
+				if absf(p.y + b * 0.85) < b * 0.3 and absf(p.x) < a * 0.6:
+					continue
+				var k := 0.5 + 0.5 * sin(_time * 3.0 + i * 1.9)
+				DrawKit.fill(self, DrawKit.star_points(p, 3.0 + 3.0 * k, 1.0, 4), Color(1, 1, 1, 0.45 + 0.5 * k))
 		"galaxy":
 			for i in 22:
 				var p := Vector2(_deco_rng.randf_range(-0.8, 0.8) * a, -_deco_rng.randf_range(0.15, 1.8) * b)
 				DrawKit.circle(self, p, _deco_rng.randf_range(0.8, 2.2), Color(1, 1, 1, 0.5 + 0.4 * sin(_time * 3.0 + i)), 6)
 			DrawKit.ellipse(self, Vector2(a * 0.3, -b * 0.5), Vector2(a * 0.45, b * 0.2), Color("#ff5fa2", 0.25), -0.3, 20)
+
+
+## Áo dài: high mandarin collar, the diagonal closure to the right side with
+## knot buttons, small apricot-flower motifs and the side slits of the panels.
+## Clipped to the body so Jelly's shape never changes.
+func _draw_ao_dai(a: float, b: float) -> void:
+	var top := -b * 0.44
+	var band := PackedVector2Array([Vector2(-a * 1.3, top), Vector2(a * 1.3, top), Vector2(a * 1.3, 2.0), Vector2(-a * 1.3, 2.0)])
+	for poly in DrawKit.clip(band, _shape):
+		DrawKit.fill(self, poly, Color(_garment, 0.96))
+	# Soft sheen.
+	var sheen := PackedVector2Array([Vector2(-a * 0.7, top + 3), Vector2(-a * 0.35, top + 3), Vector2(-a * 0.55, -3), Vector2(-a * 0.9, -3)])
+	for poly in DrawKit.clip(sheen, _shape):
+		DrawKit.fill(self, poly, Color(1, 1, 1, 0.14))
+	# Collar (cổ áo) with trim.
+	DrawKit.rrect(self, Rect2(-a * 0.28, top - 5, a * 0.56, 8), 3.0, _garment.darkened(0.15))
+	draw_line(Vector2(-a * 0.28, top - 1), Vector2(a * 0.28, top - 1), _trim, 1.5, true)
+	# Diagonal closure from the collar to the right side, with knot buttons.
+	var c0 := Vector2(a * 0.05, top + 3)
+	var c1 := Vector2(a * 0.62, top + b * 0.12)
+	var c2 := Vector2(a * 0.7, -4)
+	draw_polyline(PackedVector2Array([c0, c0.lerp(c1, 0.5) + Vector2(0, -2), c1, c1.lerp(c2, 0.5) + Vector2(2, 0), c2]), _trim, 2.0, true)
+	for p in [c0.lerp(c1, 0.35), c1, c1.lerp(c2, 0.5)]:
+		DrawKit.circle(self, p, 2.2, _trim, 8)
+	# Apricot-flower motifs (no lettering).
+	for p in [Vector2(-a * 0.42, top + b * 0.22), Vector2(-a * 0.08, top + b * 0.36), Vector2(a * 0.32, top + b * 0.42)]:
+		for k in 5:
+			var ang := TAU * k / 5.0
+			DrawKit.circle(self, p + Vector2(cos(ang), sin(ang)) * 2.6, 1.9, Color(_trim, 0.9), 6)
+		DrawKit.circle(self, p, 1.2, _garment.darkened(0.3), 6)
+	# Side slits where the front and back panels (tà áo) separate.
+	for sx: float in [-1.0, 1.0]:
+		draw_line(Vector2(sx * a * 0.86, -b * 0.3), Vector2(sx * a * 0.92, -1), _garment.darkened(0.35), 2.0, true)
 
 
 func _draw_accessory_back(a: float, b: float) -> void:
@@ -182,6 +229,15 @@ func _draw_accessory_back(a: float, b: float) -> void:
 				DrawKit.ellipse(self, Vector2(sx * (a + 6), -b * 0.95), Vector2(14, 8), Color(1, 1, 1, 0.55), sx * (0.2 + flap), 16)
 		"headphones":
 			draw_arc(Vector2(0, -b * 1.2), a * 0.95, PI * 1.05, PI * 1.95, 24, Color("#3a2357"), 6.0, true)
+		"antlers":
+			var ant := Color("#8a5a32")
+			for sx: float in [-1.0, 1.0]:
+				var base := Vector2(sx * a * 0.42, top + b * 0.22)
+				var tip := base + Vector2(sx * 20, -36)
+				DrawKit.capsule_line(self, base, base + Vector2(sx * 6, -18), 7.0, ant)
+				DrawKit.capsule_line(self, base + Vector2(sx * 6, -18), tip, 6.0, ant)
+				DrawKit.capsule_line(self, base + Vector2(sx * 6, -18), base + Vector2(-sx * 6, -34), 5.0, ant)
+				DrawKit.capsule_line(self, base + Vector2(sx * 12, -26), base + Vector2(sx * 26, -24), 5.0, ant)
 
 
 func _draw_accessory_front(a: float, b: float) -> void:
@@ -226,6 +282,68 @@ func _draw_accessory_front(a: float, b: float) -> void:
 			DrawKit.circle(self, Vector2(0, y - 8), 4.0, Color("#ff5fa2"), 10)
 		"ghost":
 			draw_arc(Vector2(0, top - 10), 16.0, 0, TAU, 24, Color("#ffe066", 0.8), 3.0, true)
+		"santa_hat":
+			var band_y := top + b * 0.1
+			var tip := Vector2(a * 0.95, top - b * 0.55)
+			var cone := PackedVector2Array([Vector2(-a * 0.66, band_y), Vector2(-a * 0.1, top - b * 0.7), tip + Vector2(-8, 4), tip, Vector2(a * 0.66, band_y)])
+			DrawKit.fill(self, cone, Color("#e8193c"))
+			DrawKit.fill(self, PackedVector2Array([Vector2(-a * 0.1, top - b * 0.7), tip + Vector2(-8, 4), tip, Vector2(a * 0.3, band_y)]), Color("#c8102e"))
+			DrawKit.rrect(self, Rect2(-a * 0.74, band_y - 7, a * 1.48, 15), 7.0, Color("#fdfdff"))
+			for k in 6:
+				DrawKit.circle(self, Vector2(-a * 0.62 + k * a * 0.25, band_y + 1), 5.0, Color("#eef2ff"), 10)
+			DrawKit.circle(self, tip, 9.0, Color("#fdfdff"), 16)
+			DrawKit.circle(self, tip + Vector2(-2, -2), 3.0, Color(1, 1, 1), 8)
+		"antlers":
+			DrawKit.circle(self, Vector2(0, -b * 0.9), 4.6, Color("#e8193c"), 12)
+			DrawKit.circle(self, Vector2(-1.5, -b * 0.93), 1.5, Color(1, 1, 1, 0.8), 6)
+		"scarf":
+			var y := -b * 0.52
+			var band := PackedVector2Array([Vector2(-a * 1.3, y - 6), Vector2(a * 1.3, y - 6), Vector2(a * 1.3, y + 7), Vector2(-a * 1.3, y + 7)])
+			for poly in DrawKit.clip(band, _shape):
+				DrawKit.fill(self, poly, Color("#e8193c"))
+			for k in 6:
+				var x := -a + k * a * 0.4
+				var st := PackedVector2Array([Vector2(x, y - 6), Vector2(x + 6, y - 6), Vector2(x + 2, y + 7), Vector2(x - 4, y + 7)])
+				for poly in DrawKit.clip(st, _shape):
+					DrawKit.fill(self, poly, Color("#2fa36b"))
+			var tail := Vector2(a * 0.55, y + 4)
+			DrawKit.fill(self, PackedVector2Array([tail, tail + Vector2(12, 0), tail + Vector2(16, 24), tail + Vector2(4, 26)]), Color("#e8193c"))
+			draw_line(tail + Vector2(5, 8), tail + Vector2(13, 8), Color("#2fa36b"), 3.0, true)
+			draw_line(tail + Vector2(7, 16), tail + Vector2(15, 16), Color("#2fa36b"), 3.0, true)
+			for k in 3:
+				draw_line(tail + Vector2(5 + k * 4, 25), tail + Vector2(5 + k * 4.5, 31), Color("#f5c542"), 2.0, true)
+		"khan_dong":
+			# Khăn đóng: wrapped turban, pleated bands meeting in a "chữ nhân" (inverted V) at the front.
+			var y := top + b * 0.18
+			var ink := Color("#1c2550")
+			DrawKit.ellipse(self, Vector2(0, y - 6), Vector2(a * 0.8, 15), ink, 0.0, 28)
+			DrawKit.ellipse(self, Vector2(0, y - 10), Vector2(a * 0.7, 11), ink.lightened(0.12), 0.0, 28)
+			for k in 3:
+				var yy := y - 14 + k * 5
+				draw_line(Vector2(-a * 0.68, yy + 3), Vector2(-4, yy - 3), ink.lightened(0.35), 1.6, true)
+				draw_line(Vector2(4, yy - 3), Vector2(a * 0.68, yy + 3), ink.lightened(0.35), 1.6, true)
+			draw_polyline(PackedVector2Array([Vector2(-10, y + 2), Vector2(0, y - 16), Vector2(10, y + 2)]), ink.lightened(0.5), 2.0, true)
+		"mai_crown", "dao_crown":
+			var mai := accessory == "mai_crown"
+			var br := Color("#5a3a28")
+			var pts := PackedVector2Array()
+			for k in 9:
+				var u := k / 8.0
+				pts.append(Vector2(lerpf(-a * 0.7, a * 0.7, u), top + 4 - sin(u * PI) * 12.0))
+			draw_polyline(pts, br, 3.0, true)
+			for k in 5:
+				var p := pts[1 + k * 3 / 2 + (k % 2)]
+				if mai:
+					SeasonalScenery.mai_flower(self, p + Vector2(0, -3), 6.5)
+				else:
+					SeasonalScenery.dao_flower(self, p + Vector2(0, -3), 6.5)
+			if mai:
+				for p in [pts[2] + Vector2(2, -10), pts[6] + Vector2(-2, -10)]:
+					DrawKit.circle(self, p, 2.4, Color("#9bc24a"), 8)
+			else:
+				for p in [pts[2] + Vector2(3, -11), pts[6] + Vector2(-3, -11)]:
+					DrawKit.ellipse(self, p, Vector2(2.6, 3.8), Color("#d6336c"), 0.3, 10)
+				DrawKit.ellipse(self, pts[4] + Vector2(10, 4), Vector2(6, 2.6), Color("#5aa848"), -0.4, 10)
 		"headphones":
 			for sx in [-1, 1]:
 				DrawKit.rrect(self, Rect2(Vector2(sx * (a - 2) - 9, -b * 1.15), Vector2(18, 26)), 8.0, Color("#3a2357"))

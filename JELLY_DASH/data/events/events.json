@@ -1,0 +1,63 @@
+{
+	"version": 1,
+	"_doc": "Seasonal events (SeasonalEventManager). Dates are DATA, never code. config.events_enabled turns every event off; config.free_play opens every enabled event world all year (special mode). Each event: enabled, always_open (special mode for that event only), yearly {start,end} as MM-DD in device local time (may cross the new year; the season is named after the year it starts), optional dated ranges {start,end} as YYYY-MM-DD that override the yearly window for that season (Tết follows the lunar calendar, so each year is listed; years not listed fall back to yearly). items = event collectibles (first = event currency). Missions reset every season; rewards already owned are never removed. reward: {skin}, {cosmetic} or {coins}; a skin/cosmetic that is already owned pays fallback_coins instead.",
+	"config": {
+		"events_enabled": true,
+		"free_play": false,
+		"clock_rollback_tolerance_h": 36,
+		"event_item_share": 0.4
+	},
+	"events": [
+		{
+			"id": "christmas",
+			"enabled": true,
+			"always_open": false,
+			"world": "merry_christmas",
+			"name_key": "EVENT_CHRISTMAS",
+			"yearly": {"start": "12-01", "end": "01-06"},
+			"ranges": [],
+			"items": ["snowflake", "christmas_star", "candy_cane", "golden_bell"],
+			"item_weights": {"snowflake": 6, "christmas_star": 2, "candy_cane": 2, "golden_bell": 1},
+			"skins": ["santa", "reindeer", "cozy_scarf"],
+			"cosmetics": ["trail_christmas", "decor_christmas"],
+			"missions": [
+				{"id": "snowflakes", "type": "collect", "item": "snowflake", "target": 100, "reward": {"skin": "santa"}},
+				{"id": "obstacles", "type": "obstacles", "target": 20, "reward": {"cosmetic": "trail_christmas"}},
+				{"id": "score", "type": "best_score", "target": 1200, "reward": {"skin": "reindeer"}},
+				{"id": "stars", "type": "collect", "item": "christmas_star", "target": 20, "reward": {"cosmetic": "decor_christmas"}},
+				{"id": "bells", "type": "collect", "item": "golden_bell", "target": 12, "reward": {"skin": "cozy_scarf"}},
+				{"id": "canes", "type": "collect", "item": "candy_cane", "target": 25, "reward": {"coins": 300}}
+			],
+			"fallback_coins": 250
+		},
+		{
+			"id": "tet",
+			"enabled": true,
+			"always_open": false,
+			"world": "tet",
+			"name_key": "EVENT_TET",
+			"yearly": {"start": "01-20", "end": "02-25"},
+			"ranges": [
+				{"start": "2026-02-03", "end": "2026-03-03", "_tet": "2026-02-17"},
+				{"start": "2027-01-23", "end": "2027-02-20", "_tet": "2027-02-06"},
+				{"start": "2028-01-12", "end": "2028-02-09", "_tet": "2028-01-26"},
+				{"start": "2029-01-30", "end": "2029-02-27", "_tet": "2029-02-13"},
+				{"start": "2030-01-20", "end": "2030-02-17", "_tet": "2030-02-03"}
+			],
+			"items": ["lucky_envelope", "golden_coin", "mai_blossom", "dao_blossom", "spring_star"],
+			"item_weights": {"lucky_envelope": 4, "golden_coin": 3, "mai_blossom": 3, "dao_blossom": 3, "spring_star": 1},
+			"skins": ["ao_dai_red", "ao_dai_yellow", "khan_dong", "hoa_mai", "hoa_dao"],
+			"cosmetics": ["trail_spring", "decor_tet"],
+			"missions": [
+				{"id": "envelopes", "type": "collect", "item": "lucky_envelope", "target": 40, "reward": {"skin": "ao_dai_red"}},
+				{"id": "mai", "type": "collect", "item": "mai_blossom", "target": 30, "reward": {"skin": "hoa_mai"}},
+				{"id": "dao", "type": "collect", "item": "dao_blossom", "target": 30, "reward": {"skin": "hoa_dao"}},
+				{"id": "obstacles", "type": "obstacles", "target": 25, "reward": {"cosmetic": "trail_spring"}},
+				{"id": "score", "type": "best_score", "target": 1200, "reward": {"cosmetic": "decor_tet"}},
+				{"id": "coins", "type": "collect", "item": "golden_coin", "target": 40, "reward": {"skin": "khan_dong"}},
+				{"id": "stars", "type": "collect", "item": "spring_star", "target": 10, "reward": {"skin": "ao_dai_yellow"}}
+			],
+			"fallback_coins": 250
+		}
+	]
+}

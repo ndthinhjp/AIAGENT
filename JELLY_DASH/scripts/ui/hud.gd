@@ -18,6 +18,9 @@ var _banner: PanelContainer
 var _banner_text: Label
 var _banner_reward: Label
 var _banner_tween: Tween
+var _event_pill: PanelContainer
+var _event_icon: EventItemIcon
+var _event_count: Label
 
 
 func _ready() -> void:
@@ -35,6 +38,20 @@ func _ready() -> void:
 	_best = UiKit.label("", "HudCaption", HORIZONTAL_ALIGNMENT_LEFT, false)
 	left.add_child(_best)
 	row.add_child(UiKit.spacer())
+	# Seasonal event currency (only shown in an event world).
+	_event_pill = PanelContainer.new()
+	_event_pill.theme_type_variation = "PillPanel"
+	_event_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_event_pill.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var erow := UiKit.hbox(DesignTokens.SPACE_S)
+	_event_pill.add_child(erow)
+	_event_icon = EventItemIcon.new("snowflake", 52)
+	erow.add_child(_event_icon)
+	_event_count = UiKit.label("0", "HudLabel", HORIZONTAL_ALIGNMENT_LEFT, false)
+	_event_count.custom_minimum_size.x = 48
+	erow.add_child(_event_count)
+	_event_pill.visible = false
+	row.add_child(_event_pill)
 	var pill := UiKit.coin_pill()
 	pill[0].size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(pill[0])
@@ -81,6 +98,17 @@ func _refresh_best() -> void:
 
 func set_score(v: int) -> void:
 	_score.text = str(v)
+
+
+## Shows the event currency counter (kind = "" hides it).
+func set_event_item(kind: String, count: int = 0, bump: bool = false) -> void:
+	_event_pill.visible = kind != ""
+	if kind == "":
+		return
+	_event_icon.set_kind(kind)
+	_event_count.text = str(count)
+	if bump:
+		UiKit.pop_in(_event_icon)
 
 
 func set_coins(v: int, bump: bool = false) -> void:

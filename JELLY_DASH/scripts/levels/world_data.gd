@@ -24,8 +24,22 @@ static func get_world(id: String) -> Dictionary:
 	return _data().worlds.get(id, _data().worlds[order()[0]])
 
 
+## Display name: brand names stay as-is; seasonal worlds have a translated name_key.
 static func world_name(id: String) -> String:
-	return String(get_world(id).name)
+	var w := get_world(id)
+	if w.has("name_key"):
+		var lm: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("LanguageManager")
+		return lm.text(String(w.name_key)) if lm else String(w.name)
+	return String(w.name)
+
+
+## Seasonal worlds open with their event, not by distance.
+static func is_seasonal(id: String) -> bool:
+	return bool(_data().worlds.get(id, {}).get("seasonal", false))
+
+
+static func event_id(id: String) -> String:
+	return String(get_world(id).get("event", ""))
 
 
 static func unlock_m(id: String) -> int:
@@ -37,7 +51,7 @@ static func hazards(id: String) -> Array:
 
 
 static func is_unlocked(id: String, best_distance_m: int) -> bool:
-	return best_distance_m >= unlock_m(id)
+	return not is_seasonal(id) and best_distance_m >= unlock_m(id)
 
 
 ## Worlds whose requirement is met by this best distance, in order.

@@ -22,6 +22,13 @@ const COMBO_MAX_BONUS := 10
 ## Distance milestones pay a small coin bonus.
 const MILESTONE_M := 250
 const MILESTONE_COINS := 5
+## Pickup sound and burst per seasonal collectible.
+const EVENT_ITEM_SFX := {"snowflake": "snowflake", "christmas_star": "star_chime", "candy_cane": "gift_pop",
+	"golden_bell": "bell", "lucky_envelope": "envelope", "golden_coin": "coin_tet",
+	"mai_blossom": "petal", "dao_blossom": "petal", "spring_star": "star_chime"}
+const EVENT_ITEM_FX := {"snowflake": "snow", "christmas_star": "coin", "candy_cane": "confetti_small",
+	"golden_bell": "coin", "lucky_envelope": "envelope", "golden_coin": "coin",
+	"mai_blossom": "petals_mai", "dao_blossom": "petals_dao", "spring_star": "coin"}
 
 @onready var world: Node2D = $World
 @onready var background: ParallaxWorld = $World/Background
@@ -47,6 +54,12 @@ var _combo_timer := 0.0
 var _next_milestone := MILESTONE_M
 var patterns_cleared := 0
 var world_id := "jelly_land"
+## Seasonal event of the current world ("" in regular worlds) and its pickups this run.
+var event_id := ""
+var items_picked := 0
+var event_items := {}
+var _event_obstacles_reported := 0
+var _event_claimable_before := 0
 ## Rewarded-ad state for this run.
 var revives_used := 0
 var coins_doubled := false
@@ -111,6 +124,9 @@ func reset_run() -> void:
 	distance = 0.0
 	coins = 0
 	coins_picked = 0
+	items_picked = 0
+	event_items = {}
+	_event_obstacles_reported = 0
 	bonus = 0
 	score = 0
 	combo = 0
@@ -129,7 +145,7 @@ func reset_run() -> void:
 	coins_doubled = false
 	_invuln = 0.0
 	_run_reported = false
-	_apply_world(SaveManager.get_selected_world())
+	_apply_world(SaveManager.get_playable_world())
 	player.apply_skin(SaveManager.get_selected_skin())
 	generator.reset()
 	player.reset_for_run()
@@ -137,6 +153,7 @@ func reset_run() -> void:
 	hud.set_best(best_at_start)
 	hud.set_score(0)
 	hud.set_coins(0)
+	_refresh_event_hud(false)
 	hud.set_pause_visible(false)
 	pause_panel.close()
 	game_over.close()
@@ -248,7 +265,7 @@ func distance_m() -> int:
 
 
 func _update_score() -> void:
-	var s := distance_m() + coins_picked * COIN_SCORE + bonus
+	var s := distance_m() + (coins_picked + items_picked) * COIN_SCORE + bonus
 	if s != score:
 		score = s
 		hud.set_score(score)
@@ -269,6 +286,9 @@ func _on_coin_touched(area: Area2D) -> void:
 	var coin := area as Coin
 	if coin == null or coin.collected or state != State.RUNNING:
 		return
+	if coin.kind != "coin":
+		_on_event_item(coin)
+		return
 	coin.collect()
 	coins += 1
 	coins_picked += 1
@@ -277,6 +297,42 @@ func _on_coin_touched(area: Area2D) -> void:
 	AudioManager.play("coin", 0.04)
 	effects.burst("coin", coin.global_position)
 	hud.fly_coin(coin.get_global_transform_with_canvas().origin, func(): hud.set_coins(coins, true))
+
+
+## Seasonal collectible: counts toward the event (saved at once, like coins),
+## scores like a coin, never gives coins. Each kind has its own sound + FX.
+func _on_event_item(coin: Coin) -> void:
+	coin.collect()
+	var kind := coin.kind
+	items_picked += 1
+	event_items[kind] = int(event_items.get(kind, 0)) + 1
+	bonus += _bump_combo()
+	if event_id != "":
+		SeasonalEvents.add_item(event_id, kind, 1)
+	AudioManager.play(EVENT_ITEM_SFX.get(kind, "coin"), 0.05)
+	effects.burst(EVENT_ITEM_FX.get(kind, "coin"), coin.global_position)
+	if kind == "lucky_envelope" and event_items[kind] % 3 == 1:
+		# Envelope opens with a short spring greeting.
+		var greet := "GREET_TET_%d" % (1 + (event_items[kind] / 3) % 4)
+		effects.popup(LanguageManager.text(greet), coin.global_position + Vector2(0, -50), Color("#ffe27a"))
+	_refresh_event_hud(true)
+
+
+func _refresh_event_hud(bump: bool) -> void:
+	if event_id == "":
+		hud.set_event_item("")
+		return
+	var cur := SeasonalEvents.currency_item(event_id)
+	hud.set_event_item(cur, SeasonalEvents.item_count(event_id, cur), bump)
+
+
+## Reports this run to the event (obstacles passed since the last report, best score).
+func _report_event_run() -> void:
+	if event_id == "":
+		return
+	var passed := generator.obstacles_cleared - _event_obstacles_reported
+	_event_obstacles_reported = generator.obstacles_cleared
+	SeasonalEvents.record_run(event_id, score, passed)
 
 
 func _on_hazard_hit(_area: Area2D) -> void:
@@ -305,6 +361,8 @@ func _finish_run() -> void:
 	state = State.OVER
 	_update_score()
 	var claimable_before := Achievements.claimable_count(SaveManager)
+	var event_before := SeasonalEvents.claimable_count(event_id) if event_id != "" else 0
+	_report_event_run()
 	var is_best := SaveManager.finish_run(run_id, score, distance_m(), coins,
 		{"picked": coins_picked, "patterns": patterns_cleared, "combo": best_combo})
 	AudioManager.play("new_best" if is_best else "game_over")
@@ -314,6 +372,9 @@ func _finish_run() -> void:
 	var notice := ""
 	if not SaveManager.last_unlocked_worlds.is_empty():
 		notice = LanguageManager.text("NOTICE_WORLD_UNLOCKED", {"value": WorldData.world_name(SaveManager.last_unlocked_worlds[-1])})
+		AudioManager.play("unlock")
+	elif event_id != "" and SeasonalEvents.claimable_count(event_id) > event_before:
+		notice = LanguageManager.text("NOTICE_EVENT_MISSION")
 		AudioManager.play("unlock")
 	elif Achievements.claimable_count(SaveManager) > claimable_before:
 		notice = LanguageManager.text("NOTICE_ACHIEVEMENT")
@@ -378,6 +439,11 @@ func _apply_world(id: String) -> void:
 	world_id = id if WorldData.has(id) else "jelly_land"
 	background.set_world(world_id)
 	Obstacle.theme = WorldData.get_world(world_id).get("hazard", {})
+	Obstacle.art_style = String(WorldData.get_world(world_id).get("art", ""))
+	generator.world_id = world_id
+	AudioManager.land_sound = "snow_step" if Obstacle.art_style == "christmas" else "land"
+	var ev := SeasonalEvents.event_for_world(world_id)
+	event_id = String(ev.id) if not ev.is_empty() and SeasonalEvents.is_open(String(ev.id)) else ""
 	generator.allowed_dynamic = WorldData.hazards(world_id)
 	AudioManager.play_world_music(world_id)
 
@@ -415,6 +481,11 @@ func _check_milestone() -> void:
 	hud.set_coins(coins, true)
 	hud.show_banner(LanguageManager.text("HUD_MILESTONE", {"value": m}), "+%d" % MILESTONE_COINS)
 	AudioManager.play("milestone")
+	if background.art() == "tet":
+		background.celebrate()
+		AudioManager.play("firework", 0.05, -6.0)
+	elif background.art() == "christmas":
+		AudioManager.play("jingle", 0.0, -4.0)
 
 
 # ------------------------------------------------------------------ pause

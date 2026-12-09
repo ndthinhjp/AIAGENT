@@ -57,6 +57,53 @@ static func fill(ci: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
 	ci.draw_polyline(closed(pts), color, 1.0, true)
 
 
+## Per-frame triangle batch. Between batch_begin() and batch_end(ci), fill_flat
+## and quad_line append triangles here instead of issuing one canvas command
+## (= one GL draw call: the 2D batcher does not merge polygons) per shape.
+static var _bp := PackedVector2Array()
+static var _bc := PackedColorArray()
+static var _bi := PackedInt32Array()
+static var _batching := false
+
+
+static func batch_begin() -> void:
+	_bp.clear()
+	_bc.clear()
+	_bi.clear()
+	_batching = true
+
+
+static func batch_end(ci: CanvasItem) -> void:
+	_batching = false
+	if _bi.size() > 0:
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _bi, _bp, _bc)
+
+
+## Polygon only, no antialiased rim (batched when a batch is open).
+static func fill_flat(ci: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
+	if pts.size() < 3:
+		return
+	if not _batching:
+		ci.draw_colored_polygon(pts, color)
+		return
+	var tri := Geometry2D.triangulate_polygon(pts)
+	var base := _bp.size()
+	_bp.append_array(pts)
+	for i in pts.size():
+		_bc.append(color)
+	for k in tri:
+		_bi.append(base + k)
+
+
+## A straight stroke as a quad.
+static func quad_line(ci: CanvasItem, a: Vector2, b: Vector2, color: Color, width: float) -> void:
+	var d := b - a
+	if d.length_squared() < 0.0001:
+		return
+	var n := d.normalized().orthogonal() * width * 0.5
+	fill_flat(ci, PackedVector2Array([a + n, b + n, b - n, a - n]), color)
+
+
 static func fill_vgradient(ci: CanvasItem, pts: PackedVector2Array, top: Color, bottom: Color) -> void:
 	if pts.size() < 3:
 		return

@@ -21,15 +21,21 @@ func _cleanup(sm: Node) -> void:
 
 func test_skin_catalog_shape() -> void:
 	var all := SkinCatalog.all()
-	check_eq(all.size(), 20, "20 skins")
+	check_eq(all.size(), 28, "28 skins (20 shop + 8 seasonal)")
 	var ids := {}
 	for s in all:
 		ids[s.id] = true
 		check(int(s.price) >= 0, "%s price ≥ 0" % s.id)
 		check(SkinCatalog.groups().has(s.group), "%s group valid" % s.id)
-	check_eq(ids.size(), 20, "skin ids unique")
+	check_eq(ids.size(), 28, "skin ids unique")
 	for g in SkinCatalog.groups():
+		if g == "seasonal":
+			continue
 		check_eq(SkinCatalog.in_group(g).size(), 4, "group %s has 4 skins" % g)
+	check_eq(SkinCatalog.in_group("seasonal").size(), 8, "8 seasonal skins")
+	for sk in SkinCatalog.in_group("seasonal"):
+		check(SkinCatalog.is_event_skin(sk.id), "%s is an event skin" % sk.id)
+		check(SeasonalEvents.get_event(String(sk.event)).skins.has(sk.id), "%s listed by its event" % sk.id)
 	check_eq(SkinCatalog.price("classic"), 0, "classic is free")
 
 
@@ -111,7 +117,9 @@ func test_run_updates_stats_once() -> void:
 
 func test_worlds_unlock_by_distance() -> void:
 	var sm := _fresh()
-	check_eq(WorldData.order().size(), 5, "5 worlds")
+	check_eq(WorldData.order().size(), 7, "7 worlds")
+	check_eq(WorldData.order().slice(5), ["merry_christmas", "tet"], "seasonal worlds last")
+	check(not WorldData.unlocked_for(999999).has("tet"), "seasonal worlds never unlock by distance")
 	check(not sm.select_world("candy_city"), "locked world cannot be selected")
 	sm.finish_run("w1", 10, WorldData.unlock_m("candy_city"), 0)
 	check(sm.is_world_unlocked("candy_city"), "Candy City unlocked by distance")

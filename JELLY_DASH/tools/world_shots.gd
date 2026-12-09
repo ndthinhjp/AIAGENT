@@ -28,10 +28,15 @@ func _run() -> void:
 	sm.data.unlocked_skins = ["classic", "kitty", "wizard", "golden", "galaxy"]
 	root.get_node("LanguageManager").set_language(lang, false)
 	load("res://scripts/ui/ui_theme.gd").install()
-	var skins := ["classic", "kitty", "wizard", "galaxy", "golden"]
+	# Seasonal worlds are opened with the special-mode config switch.
+	root.get_node("SeasonalEvents").config_override = {"free_play": true}
+	var skins := ["classic", "kitty", "wizard", "galaxy", "golden", "classic", "classic"]
 	var worlds: Array = load("res://scripts/levels/world_data.gd").order()
+	var only := OS.get_environment("SHOT_WORLDS")
 	for i in worlds.size():
 		var w: String = worlds[i]
+		if only != "" and not w in only.split(","):
+			continue
 		sm.data.world_progress = {"unlocked": worlds.duplicate(), "selected": w}
 		sm.data.selected_skin = skins[i]
 		var game = load("res://scenes/game/game.tscn").instantiate()
@@ -46,7 +51,7 @@ func _run() -> void:
 		game.player.hazard_hit.disconnect(game._on_hazard_hit)
 		game.autopilot = func(g): return _bot(g)
 		game.start_run()
-		await _frames(200)
+		await _frames(int(OS.get_environment("SHOT_FRAMES")) if OS.get_environment("SHOT_FRAMES") != "" else 200)
 		var img := root.get_texture().get_image()
 		img.save_png("%s/w%d_%s_%s.png" % [out, i + 1, w, lang])
 		print("saved ", w)

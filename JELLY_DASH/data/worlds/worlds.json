@@ -1,10 +1,10 @@
 {
 	"version": 2,
-	"_doc": "Per-world look & feel. World names are brand names (same in vi/en). unlock_m = best distance needed. hazards = dynamic obstacle types this world adds on top of the base set. decor: lollipops | buildings | mushrooms | cacti | crystals. ambient: petals | confetti | fireflies | sand | snow. music: tempo (BPM), root (Hz), mode (major|minor|dorian), lead wave.",
-	"order": ["jelly_land", "candy_city", "magic_forest", "sweet_desert", "ice_kingdom"],
+	"_doc": "Per-world look & feel. World names are brand names (same in vi/en). unlock_m = best distance needed. hazards = dynamic obstacle types this world adds on top of the base set. decor: lollipops | buildings | mushrooms | cacti | crystals. ambient: petals | confetti | fireflies | sand | snow | snow_soft | petals_tet. Seasonal worlds (seasonal=true) open with their event (data/events/events.json), not by distance; they have name_key (translated name), art (scenery + obstacle look) and music.style. music: tempo (BPM), root (Hz), mode (major|minor|dorian), lead wave.",
+	"order": ["jelly_land", "candy_city", "magic_forest", "sweet_desert", "ice_kingdom", "merry_christmas", "tet"],
 	"worlds": {
 		"jelly_land": {
-			"name": "Jelly Land", "unlock_m": 0, "hazards": [],
+			"name": "Jelly Land", "mascot": "classic", "unlock_m": 0, "hazards": [],
 			"decor": "lollipops", "ambient": "petals",
 			"music": {"tempo": 112, "root": 261.6, "mode": "major", "lead": "triangle"},
 			"sky_top": "#7fd0ff", "sky_bottom": "#ffe3f1", "sun": "#fff6c2",
@@ -19,7 +19,7 @@
 			"hazard": {"a": "#9466ff", "b": "#ff8cc2", "c": "#4fc3ff", "base": "#7a4a3a"}
 		},
 		"candy_city": {
-			"name": "Candy City", "unlock_m": 250, "hazards": ["wall"],
+			"name": "Candy City", "mascot": "bubblegum", "unlock_m": 250, "hazards": ["wall"],
 			"decor": "buildings", "ambient": "confetti",
 			"music": {"tempo": 120, "root": 293.7, "mode": "major", "lead": "square_soft"},
 			"sky_top": "#ff9ecf", "sky_bottom": "#fff0c9", "sun": "#fff3b0",
@@ -34,7 +34,7 @@
 			"hazard": {"a": "#ff5fa2", "b": "#fff1e0", "c": "#4ddba6", "base": "#8a5a8a"}
 		},
 		"magic_forest": {
-			"name": "Magic Forest", "unlock_m": 600, "hazards": ["pulse"],
+			"name": "Magic Forest", "mascot": "wizard", "unlock_m": 600, "hazards": ["pulse"],
 			"decor": "mushrooms", "ambient": "fireflies",
 			"music": {"tempo": 100, "root": 220.0, "mode": "dorian", "lead": "sine"},
 			"sky_top": "#3b2d7a", "sky_bottom": "#a585e8", "sun": "#e8ffd6",
@@ -49,7 +49,7 @@
 			"hazard": {"a": "#7cf2c8", "b": "#c9b6ff", "c": "#7cf2c8", "base": "#3a2a66"}
 		},
 		"sweet_desert": {
-			"name": "Sweet Desert", "unlock_m": 1000, "hazards": ["drop"],
+			"name": "Sweet Desert", "mascot": "caramel", "unlock_m": 1000, "hazards": ["drop"],
 			"decor": "cacti", "ambient": "sand",
 			"music": {"tempo": 108, "root": 246.9, "mode": "minor", "lead": "triangle"},
 			"sky_top": "#ffb46b", "sky_bottom": "#fff0c2", "sun": "#fffbe0",
@@ -64,7 +64,7 @@
 			"hazard": {"a": "#ffb84d", "b": "#c0682e", "c": "#ff8cc2", "base": "#8a4b25"}
 		},
 		"ice_kingdom": {
-			"name": "Ice Kingdom", "unlock_m": 1500, "hazards": ["platform", "wall", "pulse", "drop"],
+			"name": "Ice Kingdom", "mascot": "ghost", "unlock_m": 1500, "hazards": ["platform", "wall", "pulse", "drop"],
 			"decor": "crystals", "ambient": "snow",
 			"music": {"tempo": 116, "root": 329.6, "mode": "major", "lead": "sine"},
 			"sky_top": "#9fd8ff", "sky_bottom": "#f2fbff", "sun": "#ffffff",
@@ -77,6 +77,38 @@
 			"soil": "#bfe3ff", "soil_dark": "#9fd0f7",
 			"sprinkles": ["#4fc3ff", "#ffffff", "#c9b6ff", "#8fd3ff", "#ff8cc2"],
 			"hazard": {"a": "#8fd3ff", "b": "#ffffff", "c": "#4fc3ff", "base": "#5f7fa8"}
+		},
+		"merry_christmas": {
+			"name": "Merry Christmas", "mascot": "santa", "name_key": "WORLD_MERRY_CHRISTMAS", "seasonal": true, "event": "christmas",
+			"unlock_m": 0, "hazards": ["platform", "wall", "pulse", "drop"],
+			"decor": "christmas", "ambient": "snow_soft", "art": "christmas",
+			"music": {"tempo": 128, "root": 293.7, "mode": "major", "lead": "bell", "style": "christmas"},
+			"sky_top": "#2a2468", "sky_bottom": "#7d74d0", "sun": "#fff4cf",
+			"cloud": "#a99fe0", "cloud_shade": "#8d83cf",
+			"hill_far": "#b8c3f0", "hill_far_shade": "#97a3de",
+			"hill_mid": "#e9efff", "hill_mid_shade": "#c9d4f5",
+			"trunk": "#6b4a3a", "tree_tops": ["#1f7a5a", "#2a9467", "#17664b"],
+			"bush": "#f4f8ff", "bush_shade": "#d3ddf5",
+			"grass": "#ffffff", "grass_dark": "#d5def5",
+			"soil": "#c4cde8", "soil_dark": "#a9b4d8",
+			"sprinkles": ["#ff4d5e", "#ffd23f", "#4ddba6", "#4fc3ff", "#ff9ec4"],
+			"hazard": {"a": "#dff3ff", "b": "#e8193c", "c": "#2fa36b", "base": "#4a5a9a"}
+		},
+		"tet": {
+			"name": "Vietnamese Lunar New Year", "mascot": "ao_dai_red", "name_key": "WORLD_TET", "seasonal": true, "event": "tet",
+			"unlock_m": 0, "hazards": ["platform", "wall", "drop"],
+			"decor": "tet", "ambient": "petals_tet", "art": "tet",
+			"music": {"tempo": 104, "root": 293.7, "mode": "pentatonic", "lead": "pluck", "style": "tet"},
+			"sky_top": "#86cdf5", "sky_bottom": "#fff0d4", "sun": "#fff2b8",
+			"cloud": "#ffffff", "cloud_shade": "#ffe6d2",
+			"hill_far": "#a8c9a0", "hill_far_shade": "#8fb787",
+			"hill_mid": "#b9d48f", "hill_mid_shade": "#9fc27a",
+			"trunk": "#5a3a28", "tree_tops": ["#ffd23f", "#ff9ec4"],
+			"bush": "#6cbf5a", "bush_shade": "#4f9f45",
+			"grass": "#82cc63", "grass_dark": "#5aa848",
+			"soil": "#d98a5c", "soil_dark": "#b96d44",
+			"sprinkles": ["#ff9ec4", "#ffd23f", "#e8193c", "#ffffff", "#ffb02e"],
+			"hazard": {"a": "#e8193c", "b": "#ffd23f", "c": "#3fa34d", "base": "#7a3f22"}
 		}
 	}
 }

@@ -37,6 +37,9 @@ Jelly, cục thạch nhỏ dễ thương, đang chạy qua một thế giới k�
 5 THẾ GIỚI SẶC SỠ
 Jelly Land, Candy City, Magic Forest, Sweet Desert và Ice Kingdom — mỗi nơi có cảnh vật, màu sắc, hiệu ứng và nhạc nền riêng. Chạy càng xa, càng mở được nhiều thế giới.
 
+2 THẾ GIỚI SỰ KIỆN MÙA
+Giáng Sinh Vui Vẻ (tháng 12) và Tết Nguyên Đán — làng quê Việt với mai, đào, câu đối, bánh chưng, đèn lồng và pháo hoa. Mở theo mùa mỗi năm, có nhiệm vụ riêng và skin sự kiện (áo dài, khăn đóng, ông già Noel…). Phần thưởng đã nhận giữ mãi mãi.
+
 8 LOẠI CHƯỚNG NGẠI
 Gai kẹo, bánh xe kẹo xoay, cột kẹo, chướng ngại trên trần, tường di động, bệ bay, khối kẹo rơi và bẫy gai theo nhịp. Mọi đoạn đường đều được kiểm chứng là có thể vượt qua — thua là do bạn, không phải do may rủi!
 
@@ -59,7 +62,7 @@ Tiến trình được lưu ngay trên máy. Chúng tôi không tự thu thập 
 `chạy vô tận,nhảy,thạch,kẹo,một chạm,arcade,casual,offline,runner,bay` *(68 ký tự / 83 byte UTF-8 — Apple có thể tính theo byte, giữ ≤ 100 byte)*
 
 **Ghi chú phát hành 0.5.0:**
-> Phiên bản đầu tiên của JELLY DASH! 5 thế giới, 20 skin, 8 loại chướng ngại, quà mỗi ngày và thành tích.
+> Phiên bản đầu tiên của JELLY DASH! 5 thế giới + 2 thế giới sự kiện mùa (Giáng Sinh, Tết), 20 skin + 8 skin sự kiện, 8 loại chướng ngại, quà mỗi ngày và thành tích.
 
 ## 3. English (en-US)
 
@@ -80,6 +83,9 @@ Easy to start, hard to put down!
 
 5 COLOURFUL WORLDS
 Jelly Land, Candy City, Magic Forest, Sweet Desert and Ice Kingdom — each with its own scenery, colours, effects and music. Go further to unlock more worlds.
+
+2 SEASONAL EVENT WORLDS
+Merry Christmas (December) and Vietnamese Lunar New Year (Tết) — a Vietnamese village with apricot and peach blossoms, couplets, bánh chưng, lanterns and fireworks. They return every year with their own missions and event skins (áo dài, khăn đóng, Santa…). Rewards you earn are yours to keep.
 
 8 OBSTACLE TYPES
 Candy spikes, spinning candy wheels, candy pillars, ceiling hazards, moving walls, floating platforms, falling candy blocks and rhythm spikes. Every stretch of track is verified to be passable — when you fall, it's skill, not luck!
@@ -103,7 +109,7 @@ Your progress is saved on your device. We don't collect personal data ourselves.
 `endless runner,jump,jelly,candy,one tap,arcade,casual,offline,cute,fly,obstacle,dash,bounce` *(91)*
 
 **Release notes 0.5.0:**
-> The first release of JELLY DASH! 5 worlds, 20 skins, 8 obstacle types, daily rewards and achievements.
+> The first release of JELLY DASH! 5 worlds + 2 seasonal event worlds (Christmas, Tết), 20 skins + 8 event skins, 8 obstacle types, daily rewards and achievements.
 
 ## 4. Đồ họa store
 

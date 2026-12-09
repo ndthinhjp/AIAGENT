@@ -1,7 +1,7 @@
 {
 	"version": 1,
-	"_doc": "20 cosmetic skins (no gameplay advantage). groups: basic, candy, animal, magic, special. pattern: none|sprinkles|stripes|spots|stars|swirl. accessory: none|bow|leaf|cherry|wrapper|cat_ears|bunny_ears|bear_ears|frog_eyes|wizard_hat|horn|wings|ghost|crown|rainbow|galaxy|halo|headphones|sunglasses. trail: dots|hearts|stars|bubbles|sparkles|notes|snow|rainbow. name_key -> translations.json.",
-	"groups": ["basic", "candy", "animal", "magic", "special"],
+	"_doc": "20 cosmetic skins (no gameplay advantage). groups: basic, candy, animal, magic, special. pattern: none|sprinkles|stripes|spots|stars|swirl. accessory: none|santa_hat|antlers|scarf|khan_dong|mai_crown|dao_crown|bow|leaf|cherry|wrapper|cat_ears|bunny_ears|bear_ears|frog_eyes|wizard_hat|horn|wings|ghost|crown|rainbow|galaxy|halo|headphones|sunglasses. trail: snowflakes|petals|dots|hearts|stars|bubbles|sparkles|notes|snow|rainbow. name_key -> translations.json. Seasonal skins (group seasonal, \"event\": id) cannot be bought: they are event mission rewards and stay owned forever. pattern ao_dai draws an áo dài in garment / trim colours; snow_sparkle adds twinkling snow.",
+	"groups": ["basic", "candy", "animal", "magic", "special", "seasonal"],
 	"skins": [
 		{"id": "classic", "group": "basic", "price": 0, "color": "#ff5fa2", "pattern": "none", "accessory": "none", "trail": "dots"},
 		{"id": "mint", "group": "basic", "price": 150, "color": "#4ddba6", "pattern": "none", "accessory": "leaf", "trail": "dots"},
@@ -22,6 +22,14 @@
 		{"id": "golden", "group": "special", "price": 2500, "color": "#ffc832", "pattern": "none", "accessory": "crown", "trail": "stars"},
 		{"id": "rainbow", "group": "special", "price": 2800, "color": "#ff7eb6", "pattern": "rainbow", "accessory": "none", "trail": "rainbow"},
 		{"id": "galaxy", "group": "special", "price": 3000, "color": "#3b2d7a", "pattern": "galaxy", "accessory": "none", "trail": "stars"},
-		{"id": "dj", "group": "special", "price": 2600, "color": "#4fc3ff", "pattern": "none", "accessory": "headphones", "trail": "notes"}
+		{"id": "dj", "group": "special", "price": 2600, "color": "#4fc3ff", "pattern": "none", "accessory": "headphones", "trail": "notes"},
+		{"id": "santa", "group": "seasonal", "event": "christmas", "price": 0, "color": "#ff6b7a", "pattern": "snow_sparkle", "accessory": "santa_hat", "trail": "snowflakes"},
+		{"id": "reindeer", "group": "seasonal", "event": "christmas", "price": 0, "color": "#c98a5a", "pattern": "none", "accessory": "antlers", "trail": "snowflakes"},
+		{"id": "cozy_scarf", "group": "seasonal", "event": "christmas", "price": 0, "color": "#bfe6ff", "pattern": "snow_sparkle", "accessory": "scarf", "trail": "snowflakes"},
+		{"id": "ao_dai_red", "group": "seasonal", "event": "tet", "price": 0, "color": "#ffe3d6", "pattern": "ao_dai", "garment": "#d4202a", "trim": "#f5c542", "accessory": "none", "trail": "petals"},
+		{"id": "ao_dai_yellow", "group": "seasonal", "event": "tet", "price": 0, "color": "#ffd6e0", "pattern": "ao_dai", "garment": "#f5c21f", "trim": "#d4202a", "accessory": "none", "trail": "petals"},
+		{"id": "khan_dong", "group": "seasonal", "event": "tet", "price": 0, "color": "#ffe8cf", "pattern": "ao_dai", "garment": "#1f3b8c", "trim": "#f5c542", "accessory": "khan_dong", "trail": "petals"},
+		{"id": "hoa_mai", "group": "seasonal", "event": "tet", "price": 0, "color": "#ffe27a", "pattern": "none", "accessory": "mai_crown", "trail": "petals"},
+		{"id": "hoa_dao", "group": "seasonal", "event": "tet", "price": 0, "color": "#ffc2da", "pattern": "none", "accessory": "dao_crown", "trail": "petals"}
 	]
 }

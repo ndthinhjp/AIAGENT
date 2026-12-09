@@ -22,6 +22,11 @@ var s_rel := -100000.0
 
 ## World-specific hazard palette (set from worlds.json by Game): keys a, b, c, base, accent.
 static var theme := {}
+## Seasonal look ("" = default candy look); see SeasonalObstacleArt.
+static var art_style := ""
+## Seconds since Jelly passed this obstacle (-1 = not yet); drives purely
+## visual after-effects such as a gift box popping open.
+var passed_t := -1.0
 
 
 static func tc(key: String, fallback: Color) -> Color:
@@ -47,6 +52,7 @@ func configure(it: Dictionary, ground: float) -> void:
 	width = ObstacleCatalog.width(it)
 	dynamic = ObstacleCatalog.is_dynamic(it)
 	s_rel = -100000.0
+	passed_t = -1.0
 	_apply_hitboxes(ObstacleCatalog.hitboxes(it))
 	_appeared = false
 	_time = 0.0
@@ -111,9 +117,17 @@ func tick(delta: float, speed: float, view_width: float) -> void:
 		_appeared = true
 		_on_appear()
 	_animate(delta, speed)
+	if art_style != "":
+		if passed_t >= 0.0:
+			passed_t += delta
+		elif position.x + width < player_x - 40.0:
+			passed_t = 0.0
+		art.queue_redraw()
 
 
 func _on_art_draw() -> void:
+	if art_style != "" and SeasonalObstacleArt.draw(self, art):
+		return
 	_draw_art(art)
 
 

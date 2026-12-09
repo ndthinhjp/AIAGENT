@@ -1,4 +1,4 @@
-# JELLY DASH — Release checklist (0.6.0)
+# JELLY DASH — Release checklist (0.7.0)
 
 Ký hiệu: ✅ đã làm & kiểm chứng trong repo · ⬜ còn phải làm (cần máy/tài khoản của chủ sở hữu) · ⚠️ đã làm một phần
 

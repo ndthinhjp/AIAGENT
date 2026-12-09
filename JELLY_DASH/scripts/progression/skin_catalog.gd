@@ -45,3 +45,12 @@ static func price(id: String) -> int:
 
 static func name_key(id: String) -> String:
 	return "SKIN_" + id.to_upper()
+
+
+## Seasonal skins are event rewards only (never sold for coins).
+static func is_event_skin(id: String) -> bool:
+	return get_skin(id).has("event")
+
+
+static func event_of(id: String) -> String:
+	return String(get_skin(id).get("event", ""))

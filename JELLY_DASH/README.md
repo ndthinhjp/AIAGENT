@@ -4,7 +4,7 @@
 
 Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một ngón tay) — Godot 4.5 / GDScript, Android & iOS, song ngữ Tiếng Việt / English.
 
-> Trạng thái **0.6.0 — Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`).
+> Trạng thái **0.7.0 — 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
 > **Chưa phát hành**: chưa thử trên máy thật, chưa build iOS (cần macOS), chưa nộp store. Các bước còn lại: `docs/RELEASE_CHECKLIST.md`.
 
 ![Home](docs/screenshots/01_home_vi.png)
@@ -41,7 +41,7 @@ Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một n
 ## Kiến trúc
 
 ```
-project.godot            Autoload: SaveManager, LanguageManager, AudioManager, AdsManager · plugin AdMob
+project.godot            Autoload: SaveManager, SeasonalEvents, LanguageManager, AudioManager, AdsManager · plugin AdMob
 addons/admob/            Poing Studios godot-admob-plugin v5.1.0 (MIT)
 scenes/
   main/main.tscn         Router Home ↔ Game (fade), nút Back Android
@@ -55,16 +55,19 @@ scripts/
   core/                  physics_config.gd, difficulty_config.gd (Resource), draw_kit.gd, main.gd
   player/                jelly_motor.gd (vật lý thuần, tất định), jelly_player.gd
   characters/            jelly_view.gd (nhân vật vẽ vector, 7 biểu cảm)
-  levels/                pattern_library.gd, pattern_validator.gd, level_generator.gd, parallax_world.gd
-  obstacles/             obstacle_catalog.gd (hình học hitbox dùng chung, cả vật cản động), obstacle.gd + 8 loại
+  levels/                pattern_library.gd, pattern_validator.gd, level_generator.gd, parallax_world.gd,
+                         seasonal_scenery.gd (nền Giáng Sinh/Tết), seasonal_fx.gd (đèn, pháo hoa, chim én)
+  events/                event_calendar.gd (lịch dương + âm), seasonal_event_manager.gd (autoload SeasonalEvents)
+  obstacles/             obstacle_catalog.gd (hình học hitbox dùng chung, cả vật cản động), obstacle.gd + 8 loại,
+                         seasonal_obstacle_art.gd (diện mạo vật cản theo mùa, cùng hitbox)
   progression/           skin_catalog.gd, daily_reward.gd, achievements.gd
   ads/                   ads_manager.gd, ads_policy.gd, ads_provider.gd, mock_ads_provider.gd, admob_provider.gd
-  collectibles/          coin.gd, coin_art.gd
+  collectibles/          coin.gd, coin_art.gd, event_item_art.gd (vật phẩm sự kiện)
   gameplay/game.gd       State machine READY → RUNNING ⇄ PAUSED → DYING → OVER
   effects/               effects_layer.gd (popup điểm, particle – có pool & giới hạn)
   ui/                    design_tokens.gd, ui_theme.gd, ui_kit.gd, candy_button.gd, candy_toggle.gd,
                          icon_glyph.gd, safe_area_margin.gd, hud.gd, home_screen.gd, splash_screen.gd,
-                         panels/ (shop, daily, achievements, world), tutorial
+                         panels/ (shop, daily, achievements, world, event), home_decor.gd, tutorial
   save/ localization/ audio/
 data/
   config/                physics_config.tres, difficulty_config.tres   ← chỉnh thông số ở đây
@@ -72,10 +75,11 @@ data/
   obstacles/patterns.json   30 pattern có kiểm chứng
   skins/skins.json  progression/achievements.json, daily_rewards.json
   translations/translations.json   toàn bộ chuỗi UI (vi/en)
-  worlds/worlds.json     5 thế giới: bảng màu, cảnh vật, vật cản, nhạc, điều kiện mở khóa
+  worlds/worlds.json     7 thế giới: bảng màu, cảnh vật, vật cản, nhạc, điều kiện mở khóa / sự kiện
+  events/events.json     sự kiện mùa: bật/tắt, ngày, vật phẩm, skin, nhiệm vụ, phần thưởng
 tests/                   unit/ localization/ gameplay/ integration/ + run_tests.gd
 tools/                   run_tests.sh, validate_patterns.gd, screenshots.gd, world_shots.gd, benchmark.gd,
-                         render_stats.gd, export_icons.gd, render_brand.gd, build_web_preview.py
+                         render_stats.gd, seasonal_shots.gd, export_icons.gd, render_brand.gd, build_web_preview.py
 docs/                    TEST_REPORT, ADS, DESIGN_SYSTEM, STORE_LISTING, PRIVACY_POLICY (+html),
                          RELEASE_CHECKLIST, screenshots/, store/
 ```
@@ -87,7 +91,28 @@ docs/                    TEST_REPORT, ADS, DESIGN_SYSTEM, STORE_LISTING, PRIVACY
 - **Song ngữ:** mọi text UI là translation key; `LanguageManager` nạp JSON vào `TranslationServer`, tự nhận ngôn ngữ thiết bị (vi → Tiếng Việt, còn lại → English), đổi ngay không cần khởi động lại, lưu lựa chọn.
 - **Lưu dữ liệu:** JSON có version + migration + sanitize, ghi atomic + backup, sổ cái coin theo run (idempotent, không cộng trùng), flush khi app pause/background/đóng.
 - **Hình ảnh:** toàn bộ nhân vật, vật cản, nền, icon được vẽ vector bằng code (sắc nét mọi độ phân giải, build nhỏ), theo Design Tokens. Xem `docs/DESIGN_SYSTEM.md`.
-- **Hiệu năng:** object pooling (vật cản, coin, popup, particle), nền parallax vẽ một lần vào texture (SubViewport, đúng độ phân giải màn hình) rồi trượt sprite — ~220 draw call/khung, renderer GL Compatibility (phủ rộng thiết bị Android cũ + Web).
+- **Hiệu năng:** object pooling (vật cản, coin, popup, particle), nền parallax vẽ một lần vào texture (SubViewport, đúng độ phân giải màn hình) rồi trượt sprite — ~220 draw call/khung (map sự kiện ~270–480 do vật cản chi tiết hơn; hiệu ứng động gom vào 1 draw call), renderer GL Compatibility (phủ rộng thiết bị Android cũ + Web).
+
+## Sự kiện mùa (0.7.0)
+
+![Tết](docs/screenshots/21_world_tet_vi.png)
+![Giáng Sinh](docs/screenshots/20_world_christmas_vi.png)
+
+Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung gameplay, vật lý và hitbox với 5 thế giới gốc (chỉ thay diện mạo):
+
+| | **Giáng Sinh Vui Vẻ** (`merry_christmas`) | **Tết Nguyên Đán** (`tet`) |
+|---|---|---|
+| Thời gian (mặc định) | 01/12 – 06/01 hằng năm | quanh Tết âm lịch: bảng ngày dương lịch cho 2026–2030, ngoài bảng dùng khung 20/01 – 25/02 |
+| Nền | núi tuyết, lâu đài băng, nhà gỗ đèn ấm, thông trang trí, hàng rào đèn nháy, tuyết rơi | làng quê mái ngói, cổng "Chúc Mừng Năm Mới", câu đối, mai, đào, quất, bánh chưng, bánh tét, mâm ngũ quả, đèn lồng, chim én, cánh hoa rơi |
+| Vật cản (cùng hitbox) | gai băng, quả cầu tuyết, hộp quà / người tuyết, rào kẹo gậy, bệ băng, nhũ băng rơi, gờ băng | chậu mai/đào, dưa hấu, tháp quà Tết, giỏ tre, bệ bao lì xì, đèn lồng thả dây, Cổng Xuân |
+| Vật phẩm thay một phần xu | bông tuyết, ngôi sao, kẹo gậy, chuông vàng | bao lì xì, đồng xu vàng, hoa mai, hoa đào, ngôi sao xuân |
+| Phần thưởng | 3 skin, trail, trang trí Home, xu | 5 skin (áo dài đỏ/vàng, khăn đóng, hoa mai, hoa đào), trail, trang trí Home |
+
+- **Cấu hình**: `data/events/events.json` — `events_enabled` (tắt toàn bộ), `enabled` từng sự kiện, `free_play` (mở mọi lúc, để test), khung ngày, tỉ lệ vật phẩm `event_item_share`, nhiệm vụ, phần thưởng. Không cần sửa code để đổi ngày hay thêm năm.
+- **Lặp lại hằng năm**: tiến độ nhiệm vụ tính theo mùa (năm); sang mùa mới nhiệm vụ làm lại, phần thưởng đã nhận **giữ vĩnh viễn** (nhận lại skin đã có → đổi thành xu). Nhiệm vụ xong mà chưa bấm nhận được tự trao khi sang mùa mới.
+- **Đồng hồ offline**: lưu thời điểm lần cuối mở game; nếu đồng hồ máy bị lùi quá 36 giờ, sự kiện chỉ được coi là mở khi nó cũng mở tại thời điểm đã lưu. Đây là kiểm tra hợp lý cơ bản, **không phải chống gian lận tuyệt đối** (không phát hiện được việc chỉnh đồng hồ tiến lên khi offline).
+- Hiệu ứng (đèn, pháo hoa, chim én, tuyết) chỉ ở bầu trời/nền phía sau, không che đường chạy. Pháo hoa Tết chỉ ở nửa trên màn hình.
+- Chữ trong map Tết là tiếng Việt thật ("Chúc Mừng Năm Mới", "An Khang Thịnh Vượng", "Vạn Sự Như Ý", "Mừng Xuân"), không dùng chữ giả hay hoạ tiết Trung Quốc. Nhạc Tết dùng thang ngũ cung, nhạc Giáng Sinh có chuông — đều tổng hợp bằng code.
 
 ## Lộ trình
 
@@ -97,7 +122,8 @@ docs/                    TEST_REPORT, ADS, DESIGN_SYSTEM, STORE_LISTING, PRIVACY
 | 2 – Visual Polish | Logo PNG, app icon đủ kích cỡ (Android adaptive + iOS), splash, combo, mốc quãng đường, SFX mới, particle | ✅ Xong |
 | 3 – Content & Progression | Shop + 20 skin, 5 thế giới, Daily Reward, 14 Achievement, thêm 4 loại vật cản động (tường di động, bệ bay, vật rơi, bẫy theo nhịp) | ✅ Xong |
 | 4 – Monetization | AdsManager + mock, rewarded (hồi sinh, x2 xu, x2 quà ngày), interstitial có frequency cap, consent, xác thực thưởng | ✅ Xong trong repo · ⚠️ plugin AdMob thật **chưa** kiểm chứng trên thiết bị |
-| 5 – Mobile Release | Tối ưu render, preset release + APK ký thử, store listing vi/en, ảnh store, privacy policy, release checklist | ⚠️ Phần trong repo xong · ⬜ AAB, iOS, máy thật, nộp store (cần máy/tài khoản của bạn) |
+| 5 – Mobile Release | Tối ưu render, preset release + APK ký thử, store listing vi/en, ảnh store, privacy policy, release checklist | ⚠️ Phần trong repo xong · ⬜ iOS, máy thật, nộp store (cần máy/tài khoản của bạn) |
+| 0.7 – Thế giới sự kiện mùa | Giáng Sinh Vui Vẻ + Tết Nguyên Đán: nền, vật cản, vật phẩm, 8 skin, trail, trang trí Home, nhạc, nhiệm vụ, SeasonalEventManager | ✅ Xong trong repo, đã test tự động · ⬜ chưa thử máy thật |
 
 ## Tài nguyên & giấy phép
 - Font **Baloo 2** và **Nunito** – SIL Open Font License (`assets/fonts/OFL.txt`).

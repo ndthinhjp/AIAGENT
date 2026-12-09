@@ -19,6 +19,11 @@ var view_width := 1280.0
 var tutorial_mode := false
 ## Dynamic obstacle types allowed in the current world (null = all).
 var allowed_dynamic = null
+## Current world: in a seasonal world part of the coins become event items.
+var world_id := "jelly_land"
+## Obstacles in patterns Jelly has fully passed this run (event missions).
+var obstacles_cleared := 0
+var _item_rng := RandomNumberGenerator.new()
 
 var _pools := {}
 var _coin_pool: Array[Coin] = []
@@ -72,6 +77,8 @@ func reset(seed_value: int = -1) -> void:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+	_item_rng.seed = rng.seed + 17
+	obstacles_cleared = 0
 	for o in active_obstacles:
 		_park_obstacle(o)
 	active_obstacles.clear()
@@ -116,6 +123,7 @@ func advance(delta: float, speed: float, elapsed: float) -> void:
 	for i in range(_pending.size() - 1, -1, -1):
 		_pending[i].end_x -= dx
 		if _pending[i].end_x < player_x:
+			obstacles_cleared += int(_pending[i].get("n", 0))
 			pattern_cleared.emit(_pending[i].id)
 			_pending.remove_at(i)
 	_distance_to_next -= dx
@@ -139,11 +147,11 @@ func _spawn_next(speed: float, elapsed: float) -> void:
 	var phase := 0.0
 	for cp in pattern.coin_points:
 		var c := _take_coin()
-		c.reset(phase)
+		c.reset(phase, SeasonalEvents.roll_item(world_id, _item_rng))
 		phase += 0.35
 		c.position = Vector2(origin + cp.x, ground_y - cp.y)
 		active_coins.append(c)
-	_pending.append({"id": pattern.id, "end_x": origin + float(pattern.length)})
+	_pending.append({"id": pattern.id, "end_x": origin + float(pattern.length), "n": pattern.items.size()})
 	var gap := difficulty.gap_range_at(elapsed)
 	if tutorial_mode:
 		gap = Vector2(560.0, 720.0)

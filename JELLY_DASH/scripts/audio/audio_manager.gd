@@ -19,6 +19,8 @@ var _music_wanted := "jelly_land"
 var _music_cache := {}
 var _sfx_bus := 0
 var _music_bus := 0
+## Landing sound for the current world (soft snow crunch in the Christmas world).
+var land_sound := "land"
 
 
 func _ready() -> void:
@@ -131,6 +133,19 @@ func _build_sfx() -> void:
 	_sfx["purchase"] = _seq([[1318.5, 0.05], [1975.5, 0.05], [2637.0, 0.18]], 0.26, "square_soft")
 	_sfx["reward"] = _seq([[784.0, 0.09], [1046.5, 0.09], [1318.5, 0.09], [1568.0, 0.09], [2093.0, 0.3]], 0.3, "triangle")
 	_sfx["error"] = _render([[220.0, 180.0, 0.18, 0.35, "square_soft"]])
+	# Seasonal sounds (all synthesised here: original, no third-party audio).
+	_sfx["snowflake"] = _seq([[2093.0, 0.05], [2637.0, 0.05], [3136.0, 0.14]], 0.2, "bell")
+	_sfx["star_chime"] = _seq([[1568.0, 0.06], [2093.0, 0.06], [2637.0, 0.2]], 0.22, "bell")
+	_sfx["gift_pop"] = _render([[300.0, 900.0, 0.08, 0.4, "sine"], [0.0, 0.0, 0.06, 0.22, "noise"], [1760.0, 1760.0, 0.25, 0.12, "bell"]])
+	_sfx["bell"] = _seq([[1318.5, 0.12], [1760.0, 0.4]], 0.26, "bell")
+	_sfx["jingle"] = _seq([[2349.3, 0.07], [2637.0, 0.07], [3136.0, 0.07], [2637.0, 0.22]], 0.16, "bell")
+	_sfx["snow_step"] = _render([[0.0, 0.0, 0.09, 0.3, "noise_soft"], [220.0, 140.0, 0.06, 0.18, "sine"]])
+	_sfx["envelope"] = _render([[0.0, 0.0, 0.12, 0.2, "noise_soft"], [1174.7, 1174.7, 0.3, 0.18, "bell"], [1760.0, 1760.0, 0.36, 0.1, "bell"]])
+	_sfx["coin_tet"] = _seq([[1318.5, 0.05], [1760.0, 0.05], [2637.0, 0.16]], 0.24, "bell")
+	_sfx["petal"] = _render([[1760.0, 1975.5, 0.2, 0.2, "pluck"], [0.0, 0.0, 0.12, 0.06, "noise_soft"]])
+	_sfx["firework"] = _render([[1400.0, 600.0, 0.25, 0.1, "sine"], [0.0, 0.0, 0.45, 0.22, "noise_soft"]])
+	_sfx["swallow"] = _render([[3000.0, 3800.0, 0.06, 0.12, "sine"], [3400.0, 4300.0, 0.08, 0.1, "sine"]])
+	_sfx["drum"] = _render([[110.0, 55.0, 0.2, 0.5, "sine"], [0.0, 0.0, 0.05, 0.12, "noise"]])
 
 
 func _osc(wave: String, phase: float) -> float:
@@ -145,6 +160,12 @@ func _osc(wave: String, phase: float) -> float:
 			return randf_range(-1.0, 1.0)
 		"noise_soft":
 			return randf_range(-1.0, 1.0) * 0.6
+		"bell":
+			# Inharmonic partials: a small glassy bell.
+			return (sin(TAU * phase) + 0.5 * sin(TAU * phase * 2.76) + 0.25 * sin(TAU * phase * 5.4)) * 0.55
+		"pluck":
+			# Bright plucked string (zither-like), decays with the note envelope.
+			return (sin(TAU * phase) + 0.45 * sin(TAU * phase * 2.0) + 0.2 * sin(TAU * phase * 3.0) + 0.08 * sin(TAU * phase * 4.0)) * 0.58
 	return 0.0
 
 
@@ -202,15 +223,18 @@ const MODES := {
 	"major": [0, 2, 4, 5, 7, 9, 11],
 	"minor": [0, 2, 3, 5, 7, 8, 10],
 	"dorian": [0, 2, 3, 5, 7, 9, 10],
+	# Five-note scale, the backbone of Vietnamese folk melodies.
+	"pentatonic": [0, 2, 4, 7, 9],
 }
 ## Chord roots (scale degrees) per mode: major I–vi–IV–V, minor i–VI–III–VII, dorian i–IV–i–VII.
-const PROGRESSIONS := {"major": [0, 5, 3, 4], "minor": [0, 5, 2, 6], "dorian": [0, 3, 0, 6]}
+const PROGRESSIONS := {"major": [0, 5, 3, 4], "minor": [0, 5, 2, 6], "dorian": [0, 3, 0, 6], "pentatonic": [0, 3, 4, 1]}
 
 
 ## Frequency of scale degree `deg` (may exceed 7 → next octaves).
 static func _degree_hz(root: float, steps: Array, deg: int) -> float:
-	var octave := int(floor(deg / 7.0))
-	var semis: int = steps[posmod(deg, 7)] + 12 * octave
+	var n := steps.size()
+	var octave := int(floor(deg / float(n)))
+	var semis: int = steps[posmod(deg, n)] + 12 * octave
 	return root * pow(2.0, semis / 12.0)
 
 
@@ -229,6 +253,8 @@ func _build_music() -> void:
 	var buf := PackedFloat32Array()
 	buf.resize(total)
 	var melody := [0, 2, 4, 2, 7, 4, 2, 0, 9, 7, 4, 2, 4, 7, 9, 11]
+	if steps.size() == 5:
+		melody = [0, 1, 2, 1, 3, 2, 1, 0, 4, 3, 2, 3, 5, 4, 3, 2]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(root * 10.0) + int(bpm)
 	for bar in bars:
@@ -244,7 +270,46 @@ func _build_music() -> void:
 			if rng.randf() < 0.72:
 				var m: int = melody[(bar * 8 + e) % melody.size()]
 				_add_note(buf, bar_start + int(e * beat * 0.5 * MIX_RATE), _degree_hz(root * 2.0, steps, m), beat * 0.42, 0.06 if lead == "square_soft" else 0.07, lead)
+	# Seasonal colour: soft sleigh-bell shaker (Christmas) or a light festival
+	# drum with woodblock ticks (Tết). Original patterns, not existing songs.
+	match String(_music_params.get("style", "")):
+		"christmas":
+			for e in bars * 8:
+				var st := int(e * beat * 0.5 * MIX_RATE)
+				_add_noise(buf, st, 0.06, 0.045 if e % 2 == 1 else 0.025)
+				if e % 8 == 0:
+					_add_note(buf, st, root * 4.0, beat * 0.9, 0.03, "bell")
+		"tet":
+			for b in bars * 4:
+				var st := int(b * beat * MIX_RATE)
+				if b % 2 == 0:
+					_add_sweep(buf, st, 0.22, 110.0, 55.0, 0.16)
+				_add_note(buf, st + int(beat * 0.5 * MIX_RATE), 1760.0, 0.05, 0.03, "sine")
 	_music_stream = _to_wav(buf, true)
+
+
+func _add_noise(buf: PackedFloat32Array, start: int, dur: float, vol: float) -> void:
+	var n := int(dur * MIX_RATE)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = start
+	for i in n:
+		var idx := start + i
+		if idx >= buf.size():
+			return
+		var u := float(i) / n
+		buf[idx] += rng.randf_range(-1.0, 1.0) * vol * pow(1.0 - u, 3.0)
+
+
+func _add_sweep(buf: PackedFloat32Array, start: int, dur: float, f0: float, f1: float, vol: float) -> void:
+	var n := int(dur * MIX_RATE)
+	var phase := 0.0
+	for i in n:
+		var idx := start + i
+		if idx >= buf.size():
+			return
+		var u := float(i) / n
+		phase += lerpf(f0, f1, u) / MIX_RATE
+		buf[idx] += sin(TAU * phase) * vol * pow(1.0 - u, 2.0)
 
 
 func _add_note(buf: PackedFloat32Array, start: int, freq: float, dur: float, vol: float, wave: String) -> void:

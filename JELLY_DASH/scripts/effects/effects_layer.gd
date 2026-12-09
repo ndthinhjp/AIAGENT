@@ -46,7 +46,8 @@ func popup(text: String, at: Vector2, color: Color = DesignTokens.LEMON_YELLOW) 
 	t.chain().tween_callback(func(): l.visible = false)
 
 
-## kind: "coin" (gold sparkles), "hit" (white stars), "confetti"
+## kind: "coin" (gold sparkles), "hit" (white stars), "confetti", and the
+## seasonal pickups: "snow", "confetti_small", "envelope", "petals_mai", "petals_dao"
 func burst(kind: String, at: Vector2) -> void:
 	var p := _bursts[_burst_i]
 	_burst_i = (_burst_i + 1) % MAX_BURSTS
@@ -75,6 +76,22 @@ func burst(kind: String, at: Vector2) -> void:
 			p.scale_amount_max = 1.2
 			g.set_color(0, Color.WHITE)
 			g.set_color(1, Color(DesignTokens.JELLY_PINK_LIGHT, 0.0))
+		"snow", "confetti_small", "envelope", "petals_mai", "petals_dao":
+			p.amount = 12
+			p.lifetime = 0.6
+			p.spread = 180.0
+			p.initial_velocity_min = 90.0
+			p.initial_velocity_max = 200.0
+			p.scale_amount_min = 0.3
+			p.scale_amount_max = 0.6
+			p.gravity = Vector2(0, 160) if kind.begins_with("petals") or kind == "snow" else Vector2(0, 420)
+			var cols := {"snow": [Color.WHITE, Color("#bfe9ff")], "confetti_small": [Color("#e8193c"), Color.WHITE],
+				"envelope": [Color("#ffe27a"), Color("#e0262c")], "petals_mai": [Color("#ffd21f"), Color("#ffb02e")],
+				"petals_dao": [Color("#ff9ec4"), Color("#d6336c")]}
+			var pair: Array = cols[kind]
+			g.set_color(0, pair[0])
+			g.add_point(0.5, pair[1])
+			g.set_color(g.get_point_count() - 1, Color(pair[1], 0.0))
 		_:
 			p.amount = 24
 			p.lifetime = 1.0

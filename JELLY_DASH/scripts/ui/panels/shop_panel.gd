@@ -38,16 +38,20 @@ func _ready() -> void:
 	var pv := UiKit.vbox(DesignTokens.SPACE_S)
 	prev.add_child(pv)
 	_jelly_holder = Control.new()
-	_jelly_holder.custom_minimum_size = Vector2(0, 190)
+	_jelly_holder.custom_minimum_size = Vector2(0, 156)
 	_jelly_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pv.add_child(_jelly_holder)
 	_jelly = JellyView.new()
 	_jelly_holder.add_child(_jelly)
 	_name = UiKit.label("", "CardTitleLabel", HORIZONTAL_ALIGNMENT_CENTER, false)
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.custom_minimum_size.x = 300
 	pv.add_child(_name)
 	_group_label = UiKit.label("", "CaptionLabel", HORIZONTAL_ALIGNMENT_CENTER, false)
 	pv.add_child(_group_label)
 	_state = UiKit.label("", "BodyLabel", HORIZONTAL_ALIGNMENT_CENTER, false)
+	_state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_state.custom_minimum_size.x = 300
 	pv.add_child(_state)
 	_action = CandyButton.make("SHOP_SELECT", "mint", "check", DesignTokens.BUTTON_H_MEDIUM, 280)
 	_action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -58,7 +62,7 @@ func _ready() -> void:
 	var right := UiKit.vbox(DesignTokens.SPACE_M)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(right)
-	var top := UiKit.hbox(DesignTokens.SPACE_S)
+	var top := UiKit.hbox(DesignTokens.SPACE_XS)
 	right.add_child(top)
 	for g in SkinCatalog.groups():
 		var b := CandyButton.make("SHOP_GROUP_" + String(g).to_upper(), "neutral", "", 64, 0)
@@ -67,9 +71,16 @@ func _ready() -> void:
 		b.tapped.connect(func(): _show_group(g))
 		top.add_child(b)
 		_tabs[g] = b
+	# Tiles scroll sideways when a group has more than fits (seasonal: 8).
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, 196)
+	right.add_child(scroll)
 	_grid = UiKit.hbox(DesignTokens.SPACE_M)
 	_grid.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_child(_grid)
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_grid)
 	var foot := UiKit.hbox(DesignTokens.SPACE_S)
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(foot)
@@ -140,6 +151,11 @@ func _refresh() -> void:
 	elif owned:
 		_state.text = LanguageManager.text("SHOP_OWNED")
 		_set_action("SHOP_SELECT", "mint", "check", false)
+	elif SkinCatalog.is_event_skin(_preview_id):
+		# Seasonal skins are earned in their event, never sold.
+		var ev := SkinCatalog.event_of(_preview_id)
+		_state.text = LanguageManager.text("SHOP_EVENT_REWARD", {"value": LanguageManager.text("EVENT_" + ev.to_upper())})
+		_set_action("SHOP_EVENT_ONLY", "neutral", "gift", true)
 	else:
 		_state.text = LanguageManager.text("SHOP_PRICE", {"value": price})
 		var can := SaveManager.get_total_coins() >= price
@@ -178,7 +194,7 @@ func _process(delta: float) -> void:
 	var y := sin((1.0 - _hop / 0.6) * PI) * 40.0 if _hop > 0.0 else 0.0
 	var b := sin(_time * 2.6)
 	_jelly.position = base - Vector2(0, y)
-	_jelly.scale = Vector2(1.9 + b * 0.04, 1.9 - b * 0.05)
+	_jelly.scale = Vector2(1.65 + b * 0.04, 1.65 - b * 0.05)
 	if _hop <= 0.0 and _jelly.mood == JellyView.Mood.EXCITED:
 		_jelly.mood = JellyView.Mood.HAPPY
 

@@ -171,6 +171,19 @@ func _park_coin(c: Coin) -> void:
 	_coin_pool.append(c)
 
 
+## Removes hazards overlapping [x0, x1] (screen x) — used after a revive so
+## Jelly never respawns inside or right in front of an obstacle.
+func clear_range(x0: float, x1: float) -> int:
+	var n := 0
+	for i in range(active_obstacles.size() - 1, -1, -1):
+		var o := active_obstacles[i]
+		if o.position.x + o.width > x0 and o.position.x < x1:
+			active_obstacles.remove_at(i)
+			_park_obstacle(o)
+			n += 1
+	return n
+
+
 ## Nearest hazard ahead of Jelly (used by the tutorial).
 func nearest_hazard_ahead() -> Obstacle:
 	var best: Obstacle = null

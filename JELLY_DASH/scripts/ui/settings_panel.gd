@@ -72,10 +72,16 @@ func _ready() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(820, 0)
 	_privacy.add_child(body)
+	var prow := UiKit.hbox(DesignTokens.SPACE_L)
+	prow.alignment = BoxContainer.ALIGNMENT_CENTER
+	_privacy.add_child(prow)
+	if AdsManager.can_show_privacy_options():
+		var adp := CandyButton.make("SETTINGS_AD_PRIVACY", "sky", "shield", DesignTokens.BUTTON_H_MEDIUM, 260)
+		adp.tapped.connect(func(): AdsManager.show_privacy_options(func(): pass))
+		prow.add_child(adp)
 	var ok := CandyButton.make("BUTTON_OK", "primary", "check", DesignTokens.BUTTON_H_MEDIUM, 260)
-	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.tapped.connect(func(): _show_privacy(false))
-	_privacy.add_child(ok)
+	prow.add_child(ok)
 
 	_refresh_lang()
 	LanguageManager.language_changed.connect(func(_c): _refresh_lang())

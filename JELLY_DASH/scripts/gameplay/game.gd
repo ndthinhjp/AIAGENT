@@ -47,6 +47,13 @@ var _combo_timer := 0.0
 var _next_milestone := MILESTONE_M
 var patterns_cleared := 0
 var world_id := "jelly_land"
+## Rewarded-ad state for this run.
+var revives_used := 0
+var coins_doubled := false
+var _invuln := 0.0
+var _run_reported := false
+const REVIVE_INVULN := 2.0
+const REVIVE_CLEAR_AHEAD := 700.0
 var score := 0
 var run_id := ""
 var best_at_start := 0
@@ -71,8 +78,10 @@ func _ready() -> void:
 	pause_panel.resume_pressed.connect(resume)
 	pause_panel.restart_pressed.connect(restart)
 	pause_panel.home_pressed.connect(_go_home)
-	game_over.play_again_pressed.connect(restart)
-	game_over.home_pressed.connect(_go_home)
+	game_over.play_again_pressed.connect(func(): AdsManager.maybe_show_interstitial(restart))
+	game_over.home_pressed.connect(func(): AdsManager.maybe_show_interstitial(_go_home))
+	game_over.revive_pressed.connect(_on_revive_pressed)
+	game_over.double_pressed.connect(_on_double_pressed)
 	tutorial.finished.connect(func(): generator.tutorial_mode = false)
 	_countdown = UiKit.label("", "PromptLabel", HORIZONTAL_ALIGNMENT_CENTER, false)
 	_countdown.add_theme_font_size_override("font_size", 120)
@@ -116,6 +125,10 @@ func reset_run() -> void:
 	best_at_start = SaveManager.get_best_score()
 	generator.tutorial_mode = not SaveManager.is_tutorial_completed()
 	patterns_cleared = 0
+	revives_used = 0
+	coins_doubled = false
+	_invuln = 0.0
+	_run_reported = false
 	_apply_world(SaveManager.get_selected_world())
 	player.apply_skin(SaveManager.get_selected_skin())
 	generator.reset()
@@ -205,6 +218,9 @@ func _physics_process(delta: float) -> void:
 					else:
 						player.release()
 			elapsed += delta
+			if _invuln > 0.0:
+				_invuln = maxf(_invuln - delta, 0.0)
+				player.view.modulate.a = 1.0 if _invuln == 0.0 else 0.45 + 0.55 * absf(sin(_invuln * 14.0))
 			speed = PHYS.run_speed * DIFF.speed_multiplier_at(elapsed)
 			var dx := speed * delta
 			distance += dx
@@ -264,7 +280,7 @@ func _on_coin_touched(area: Area2D) -> void:
 
 
 func _on_hazard_hit(_area: Area2D) -> void:
-	if state != State.RUNNING:
+	if state != State.RUNNING or _invuln > 0.0:
 		return
 	state = State.DYING
 	hud.set_pause_visible(false)
@@ -302,6 +318,59 @@ func _finish_run() -> void:
 	elif Achievements.claimable_count(SaveManager) > claimable_before:
 		notice = LanguageManager.text("NOTICE_ACHIEVEMENT")
 	game_over.set_notice(notice)
+	if not _run_reported:
+		_run_reported = true
+		AdsManager.notify_run_finished()
+	_refresh_offers()
+
+
+## Rewarded offers on the Game Over card (only when an ad is actually ready).
+func _refresh_offers() -> void:
+	var ready := AdsManager.rewarded_ready()
+	game_over.set_offers(
+		ready and AdsManager.policy.revive_allowed(revives_used, distance_m()),
+		ready and AdsManager.policy.double_allowed(coins_doubled, coins))
+
+
+func _on_revive_pressed() -> void:
+	if state != State.OVER:
+		return
+	AdsManager.show_rewarded("revive", func(ok: bool):
+		if ok and state == State.OVER:
+			_do_revive()
+		else:
+			game_over.show_ad_failed()
+			_refresh_offers())
+
+
+func _do_revive() -> void:
+	SaveManager.reopen_run(run_id)
+	revives_used += 1
+	game_over.close()
+	generator.clear_range(player.position.x - 120.0, player.position.x + REVIVE_CLEAR_AHEAD)
+	player.revive()
+	_invuln = REVIVE_INVULN
+	hud.set_pause_visible(true)
+	AudioManager.play("reward")
+	# Same 3-2-1 countdown as resuming from pause.
+	state = State.PAUSED
+	get_tree().paused = true
+	resume()
+
+
+func _on_double_pressed() -> void:
+	if state != State.OVER or coins_doubled:
+		return
+	AdsManager.show_rewarded("double_coins", func(ok: bool):
+		if ok and not coins_doubled:
+			# Idempotent grant keyed by the ad's own token.
+			if SaveManager.grant_coins("ad_" + AdsManager.last_reward_token, coins):
+				coins_doubled = true
+				AudioManager.play("reward")
+				game_over.show_doubled(coins * 2)
+		else:
+			game_over.show_ad_failed()
+		_refresh_offers())
 
 
 ## World look, hazard theme, obstacle set and music.

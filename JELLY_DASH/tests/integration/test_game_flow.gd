@@ -199,3 +199,55 @@ func test_dynamic_obstacle_shapes_follow_catalog() -> void:
 	o.tick(DT, 400.0, 1280.0)
 	check(cs.position.y < -ObstacleCatalog.DROP_START, "hanging drop shape far above Jelly")
 	_teardown(g)
+
+
+func test_rewarded_revive_continues_run() -> void:
+	var g := _setup()
+	await frames(2)
+	var m := MockAdsProvider.new()
+	m.instant = true
+	AdsManager.use_provider(m)
+	g.start_run()
+	g.distance = 120 * Game.PX_PER_METER
+	g.state = Game.State.DYING
+	g._finish_run()
+	check_eq(g.state, Game.State.OVER, "game over")
+	check(g.game_over._revive.visible, "revive offered when an ad is ready")
+	var runs: int = SaveManager.get_stat("runs")
+	g._on_revive_pressed()
+	check_eq(g.revives_used, 1, "revive used")
+	for i in 120:
+		await frames(1)
+		if g.state == Game.State.RUNNING:
+			break
+	check_eq(g.state, Game.State.RUNNING, "back to running after the countdown")
+	check(g._invuln > 0.0, "short invulnerability after revive")
+	g._on_hazard_hit(null)
+	check_eq(g.state, Game.State.RUNNING, "hits ignored while invulnerable")
+	g._invuln = 0.0
+	g.state = Game.State.DYING
+	g._finish_run()
+	check_eq(SaveManager.get_stat("runs"), runs, "a revived run counts as one run")
+	check(not g.game_over._revive.visible, "only one revive per run")
+	_teardown(g)
+
+
+func test_double_coins_once() -> void:
+	var g := _setup()
+	await frames(2)
+	var m := MockAdsProvider.new()
+	m.instant = true
+	AdsManager.use_provider(m)
+	g.start_run()
+	g.coins = 12
+	SaveManager.commit_run_coins(g.run_id, 12)
+	g.distance = 100 * Game.PX_PER_METER
+	g.state = Game.State.DYING
+	g._finish_run()
+	var before: int = SaveManager.get_total_coins()
+	g._on_double_pressed()
+	check_eq(SaveManager.get_total_coins() - before, 12, "coins doubled (+12)")
+	g._on_double_pressed()
+	check_eq(SaveManager.get_total_coins() - before, 12, "cannot double twice")
+	check(not g.game_over._double.visible, "offer hidden after use")
+	_teardown(g)

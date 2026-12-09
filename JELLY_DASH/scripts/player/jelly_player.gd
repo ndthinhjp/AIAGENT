@@ -14,6 +14,7 @@ signal coin_touched(coin: Area2D)
 var motor: JellyMotor
 var ground_y := 600.0
 var alive := true
+var _hit_tween: Tween
 var run_speed := 0.0
 
 @onready var view: JellyView = $View
@@ -218,6 +219,15 @@ func _on_land(impact: float) -> void:
 	landed.emit(impact)
 
 
+## Rewarded revive: back on the ground, happy, collisions on again.
+func revive() -> void:
+	if _hit_tween:
+		_hit_tween.kill()
+	reset_for_run()
+	view.scale = Vector2.ONE
+	view.mood = JellyView.Mood.EXCITED
+
+
 func play_hit() -> void:
 	alive = false
 	trail.emitting = false
@@ -227,6 +237,7 @@ func play_hit() -> void:
 	_squash_vel = Vector2.ZERO
 	view.scale = _squash
 	var t := create_tween()
+	_hit_tween = t
 	t.tween_property(view, "modulate", Color(1.6, 1.6, 1.6), 0.05)
 	t.tween_property(view, "modulate", Color.WHITE, 0.15)
 	var drop_from := motor.height

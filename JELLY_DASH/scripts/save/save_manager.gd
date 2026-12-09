@@ -39,6 +39,7 @@ static func default_data() -> Dictionary:
 		"achievements": {},
 		"stats": {"runs": 0, "distance_total": 0, "coins_collected": 0, "patterns_cleared": 0, "best_combo": 0, "daily_claims": 0, "revives": 0, "coins_spent": 0},
 		"grants": {},
+		"ads_consent": "unknown",
 		"settings": {"music": true, "sound": true, "vibration": true},
 		"language": "",
 		"tutorial_completed": false,
@@ -129,6 +130,8 @@ static func sanitize(d: Dictionary) -> Dictionary:
 	out.unlocked_skins = skins
 	if not skins.has(out.selected_skin):
 		out.selected_skin = "classic"
+	if not out.ads_consent in ["unknown", "obtained", "not_required", "required"]:
+		out.ads_consent = "unknown"
 	if not out.language in ["", "vi", "en"]:
 		out.language = ""
 	# Nested dictionaries: keep only known keys with the right types.
@@ -160,7 +163,10 @@ static func sanitize(d: Dictionary) -> Dictionary:
 	for k in out.run_ledger:
 		var e = out.run_ledger[k]
 		if typeof(e) == TYPE_DICTIONARY:
-			ledger[str(k)] = {"coins": maxi(int(e.get("coins", 0)), 0), "finished": bool(e.get("finished", false))}
+			var clean := {"coins": maxi(int(e.get("coins", 0)), 0), "finished": bool(e.get("finished", false)), "counted": bool(e.get("counted", false))}
+			for f in ["dist", "picked", "patterns"]:
+				clean[f] = maxi(int(e.get(f, 0)), 0)
+			ledger[str(k)] = clean
 	out.run_ledger = ledger
 	return out
 
@@ -234,20 +240,41 @@ func finish_run(run_id: String, score: int, distance: int, coins: int, summary: 
 	if entry.finished:
 		return false
 	entry.finished = true
-	data.games_played = int(data.games_played) + 1
+	# A revived run finishes twice: count the run once and only add the
+	# progress made since the previous finish.
+	if not entry.get("counted", false):
+		entry.counted = true
+		data.games_played = int(data.games_played) + 1
+		add_stat("runs", 1)
 	var is_best := score > int(data.best_score)
 	if is_best:
 		data.best_score = score
 	data.best_distance = maxi(int(data.best_distance), distance)
-	add_stat("runs", 1)
-	add_stat("distance_total", distance)
-	add_stat("coins_collected", int(summary.get("picked", coins)))
-	add_stat("patterns_cleared", int(summary.get("patterns", 0)))
+	var picked := int(summary.get("picked", coins))
+	var patterns := int(summary.get("patterns", 0))
+	add_stat("distance_total", distance - int(entry.get("dist", 0)))
+	add_stat("coins_collected", picked - int(entry.get("picked", 0)))
+	add_stat("patterns_cleared", patterns - int(entry.get("patterns", 0)))
+	entry.dist = maxi(distance, int(entry.get("dist", 0)))
+	entry.picked = maxi(picked, int(entry.get("picked", 0)))
+	entry.patterns = maxi(patterns, int(entry.get("patterns", 0)))
 	max_stat("best_combo", int(summary.get("combo", 0)))
 	last_unlocked_worlds = _refresh_world_unlocks()
 	mark_dirty()
 	save_now()
 	return is_best
+
+
+## Re-opens a finished run after a rewarded revive. Returns false if the run
+## is unknown or still running.
+func reopen_run(run_id: String) -> bool:
+	var entry: Dictionary = data.run_ledger.get(run_id, {})
+	if entry.is_empty() or not entry.get("finished", false):
+		return false
+	entry.finished = false
+	add_stat("revives", 1)
+	mark_dirty()
+	return true
 
 
 func _prune_ledger() -> void:

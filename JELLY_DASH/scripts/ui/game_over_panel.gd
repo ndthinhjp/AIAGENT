@@ -6,6 +6,8 @@ extends ModalPanel
 
 signal play_again_pressed
 signal home_pressed
+signal revive_pressed
+signal double_pressed
 
 var _jelly: JellyView
 var _jelly_holder: Control
@@ -16,6 +18,10 @@ var _distance: Label
 var _cheer: Label
 var _notice: PanelContainer
 var _notice_label: Label
+var _offers: HBoxContainer
+var _revive: CandyButton
+var _double: CandyButton
+var _has_notice := false
 var _ribbon: PanelContainer
 var _time := 0.0
 var _celebrate := false
@@ -70,6 +76,17 @@ func _ready() -> void:
 	_cheer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cheer.custom_minimum_size.x = 640
 	content.add_child(_cheer)
+	# Rewarded offers — clearly labelled as ads, never disguised as gameplay.
+	_offers = UiKit.hbox(DesignTokens.SPACE_M)
+	_offers.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_child(_offers)
+	_revive = CandyButton.make("AD_REVIVE", "sky", "ad", 80, 300)
+	_revive.tapped.connect(func(): revive_pressed.emit())
+	_offers.add_child(_revive)
+	_double = CandyButton.make("AD_DOUBLE", "mint", "ad", 80, 300)
+	_double.tapped.connect(func(): double_pressed.emit())
+	_offers.add_child(_double)
+	_offers.visible = false
 	# Unlock / achievement notice (hidden unless something happened this run).
 	_notice = PanelContainer.new()
 	_notice.add_theme_stylebox_override("panel", UiTheme.pill_style(DesignTokens.MINT_GREEN))
@@ -141,10 +158,37 @@ func show_results(score: int, best: int, coins: int, distance_m: int, is_new_bes
 
 ## Short celebratory line under the cheer (new world, achievement ready...).
 func set_notice(text: String) -> void:
-	_notice.visible = text != ""
+	_has_notice = text != ""
+	_notice.visible = _has_notice
 	_notice_label.text = text
-	# Keep the card compact: the cheer line makes room for the notice.
-	_cheer.visible = text == ""
+	_fit()
+
+
+## Shows / hides the rewarded offers (only offered when an ad is ready).
+func set_offers(revive: bool, double: bool) -> void:
+	_revive.visible = revive
+	_double.visible = double
+	_offers.visible = revive or double
+	_fit()
+
+
+func show_doubled(total: int) -> void:
+	_coins.text = str(total)
+	UiKit.pop_in(_coins)
+	set_notice(LanguageManager.text("RESULT_DOUBLED", {"value": total}))
+
+
+func show_ad_failed() -> void:
+	set_notice(LanguageManager.text("AD_NOT_AVAILABLE"))
+
+
+## Keeps the card within a 720p screen: the cheer line gives way first.
+func _fit() -> void:
+	_cheer.visible = not _has_notice and not _offers.visible
+	var tight := _offers.visible
+	content.add_theme_constant_override("separation", DesignTokens.SPACE_S if tight else DesignTokens.SPACE_M)
+	title_label.add_theme_font_size_override("font_size", 48 if tight else 58)
+	_score.add_theme_font_size_override("font_size", 70 if tight else 82)
 
 
 func _on_lang(_c: String) -> void:

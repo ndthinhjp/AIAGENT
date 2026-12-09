@@ -106,6 +106,19 @@ func _run() -> void:
 	game._on_hazard_hit(null)
 	await _frames(130)
 	await _shot("08_game_over")
+	# Rewarded offers + the development test-ad overlay.
+	game.revives_used = 0
+	game.distance = 200 * 50.0
+	game._refresh_offers()
+	await _frames(20)
+	await _shot("15_game_over_offers")
+	root.get_node("AdsManager").show_rewarded("revive", func(_ok): pass)
+	await _frames(20)
+	await _shot("16_test_ad")
+	root.get_node("AdsManager").provider._left = 0.0
+	await _frames(5)
+	root.get_node("AdsManager").provider._on_close()
+	await _frames(150)
 	# New best variant
 	game.reset_run()
 	sm.data.tutorial_completed = false

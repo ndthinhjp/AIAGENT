@@ -1,0 +1,21 @@
+{
+	"version": 1,
+	"_doc": "Ad settings. provider: auto (AdMob plugin if present on device, otherwise mock in debug / none in release) | mock | admob | none. Unit IDs below are Google's PUBLIC TEST IDs. Production IDs are NEVER stored in the repo: put them in res://data/config/ads_production.json (git-ignored, same shape as 'test_units') before a release build. All limits are configurable here.",
+	"provider": "auto",
+	"test_app_ids": {"android": "ca-app-pub-3940256099942544~3347511713", "ios": "ca-app-pub-3940256099942544~1458002511"},
+	"test_units": {
+		"android": {"rewarded": "ca-app-pub-3940256099942544/5224354917", "interstitial": "ca-app-pub-3940256099942544/1033173712"},
+		"ios": {"rewarded": "ca-app-pub-3940256099942544/1712485313", "interstitial": "ca-app-pub-3940256099942544/4411468910"}
+	},
+	"policy": {
+		"interstitial_every_runs": 3,
+		"interstitial_min_interval_s": 120,
+		"interstitial_after_rewarded_gap_s": 60,
+		"interstitial_grace_runs": 2,
+		"revive_per_run": 1,
+		"revive_min_distance_m": 30,
+		"double_coins_min": 5,
+		"load_retry_s": [5, 15, 30, 60]
+	},
+	"mock": {"load_delay_s": 0.6, "rewarded_duration_s": 3.0, "interstitial_close_after_s": 1.0, "fill_rate": 1.0}
+}

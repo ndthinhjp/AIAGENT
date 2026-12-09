@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] – 2026-12-09 — Phase 4: Monetization
+
+### Added
+- **AdsManager** autoload with an SDK-agnostic **AdsProvider** interface: `MockAdsProvider` (debug/PC/tests, full-screen "TEST AD" with a clear close button), `AdMobProvider` (talks to the AdMob plugin's native singleton dynamically — **not yet verified on a device**, see `docs/ADS.md`), and a no-ads provider.
+- **Rewarded ads:** revive at Game Over (once per run, ≥30 m, Jelly respawns with obstacles ahead cleared, 3-2-1 countdown, 2 s invulnerability), double coins at Game Over (once per run), double daily reward. Offers only appear when an ad is loaded and are clearly labelled "Watch ad".
+- **Interstitial ads** only at Game Over → Play Again / Home, with configurable frequency caps (≤1 per 3 runs, ≥120 s apart, not within 60 s of a rewarded ad, never in the first 2 runs of a session, never during gameplay).
+- **Reward validation:** per-request tokens, reward only on confirmed completion, exactly one callback, idempotent coin grants keyed by the ad token; failures/no-fill/early close never pay.
+- Consent step before ad loading (non-personalised until consent), "Ad privacy options" button in Settings → Privacy, updated privacy text.
+- Google **test** unit IDs only; production IDs read from a git-ignored file in release builds.
+- Load retries with back-off; audio muted while an ad is on screen.
+- A revived run is counted once in stats (save ledger tracks per-run progress).
+
+### Tests
+- 66 tests / 2,600+ checks: frequency caps, ≤1 interstitial per 3 runs, revive/double rules, reward only on completion, stray/replayed callbacks ignored, early close pays nothing, idempotent ad grants, test-ID-only check, revive flow end-to-end, double coins once.
+
 ## [0.3.0] – 2026-12-09 — Phase 3: Content & Progression
 
 ### Added

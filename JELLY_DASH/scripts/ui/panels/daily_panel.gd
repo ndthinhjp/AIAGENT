@@ -95,7 +95,7 @@ func _refresh() -> void:
 		_cell_labels[i].text = LanguageManager.text("DAILY_DAY", {"value": i + 1})
 	_claim.disabled = not can
 	_claim.visible = can
-	_double_btn.visible = can and double_with_ad.is_valid()
+	_double_btn.visible = can and double_with_ad.is_valid() and AdsManager.rewarded_ready()
 	if can:
 		_info.text = LanguageManager.text("DAILY_READY", {"value": DailyReward.reward_for(claims)})
 	else:

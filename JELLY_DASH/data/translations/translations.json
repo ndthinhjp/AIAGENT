@@ -36,7 +36,7 @@
 		"SETTINGS_LANGUAGE": {"vi": "Ngôn ngữ", "en": "LANGUAGE"},
 		"SETTINGS_PRIVACY": {"vi": "Quyền riêng tư", "en": "PRIVACY"},
 		"PRIVACY_TITLE": {"vi": "Quyền riêng tư", "en": "PRIVACY"},
-		"PRIVACY_BODY": {"vi": "JELLY DASH lưu tiến trình chơi (điểm, xu, cài đặt) ngay trên thiết bị của bạn. Phiên bản này không yêu cầu đăng nhập và không thu thập dữ liệu cá nhân.", "en": "JELLY DASH saves your progress (scores, coins, settings) only on this device. This version needs no sign-in and collects no personal data."},
+		"PRIVACY_BODY": {"vi": "JELLY DASH lưu tiến trình (điểm, xu, cài đặt) ngay trên thiết bị, không cần đăng nhập và không tự thu thập dữ liệu cá nhân. Quảng cáo do Google AdMob cung cấp; AdMob có thể dùng mã nhận dạng quảng cáo của thiết bị theo lựa chọn đồng ý của bạn.", "en": "JELLY DASH saves your progress (scores, coins, settings) on this device only — no sign-in, and we collect no personal data ourselves. Ads are served by Google AdMob, which may use your device's advertising ID according to your consent choices."},
 		"LANG_VI": {"vi": "Tiếng Việt", "en": "Tiếng Việt"},
 		"LANG_EN": {"vi": "English", "en": "English"},
 		"BUTTON_CLOSE": {"vi": "Đóng", "en": "CLOSE"},
@@ -132,6 +132,14 @@
 		"REWARD_GOT": {"vi": "+{value} xu!", "en": "+{value} coins!"},
 		"NOTICE_WORLD_UNLOCKED": {"vi": "Mở khóa thế giới mới: {value}!", "en": "New world unlocked: {value}!"},
 		"NOTICE_ACHIEVEMENT": {"vi": "Có thành tích mới để nhận!", "en": "New achievement ready to claim!"},
-		"AD_NOT_AVAILABLE": {"vi": "Quảng cáo chưa sẵn sàng, thử lại sau nhé.", "en": "Ad not available right now — try again later."}
+		"AD_NOT_AVAILABLE": {"vi": "Quảng cáo chưa sẵn sàng, thử lại sau nhé.", "en": "Ad not available right now — try again later."},
+		"AD_REVIVE": {"vi": "Hồi sinh · Xem QC", "en": "REVIVE · WATCH AD"},
+		"AD_DOUBLE": {"vi": "x2 xu · Xem QC", "en": "x2 COINS · WATCH AD"},
+		"RESULT_DOUBLED": {"vi": "Đã nhân đôi: {value} xu!", "en": "Coins doubled: {value}!"},
+		"AD_TEST_TITLE": {"vi": "Quảng cáo thử nghiệm", "en": "TEST AD"},
+		"AD_TEST_BODY": {"vi": "Đây là quảng cáo giả lập dùng khi phát triển.", "en": "This is a simulated ad used during development."},
+		"AD_TEST_COUNT": {"vi": "Phần thưởng sau {value} giây…", "en": "Reward in {value} s…"},
+		"AD_TEST_DONE": {"vi": "Hoàn tất! Đóng để nhận thưởng.", "en": "Done! Close to get your reward."},
+		"SETTINGS_AD_PRIVACY": {"vi": "Tùy chọn quảng cáo", "en": "Ad privacy options"}
 	}
 }

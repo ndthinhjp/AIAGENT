@@ -121,6 +121,8 @@ func _ready() -> void:
 	add_child(_shop)
 	_shop.closed.connect(_apply_selection)
 	_daily = DailyPanel.new()
+	_daily.double_with_ad = func(done: Callable):
+		AdsManager.show_rewarded("daily_double", done)
 	add_child(_daily)
 	_daily.claimed.connect(func(n): _on_reward(n))
 	_achievements = AchievementsPanel.new()

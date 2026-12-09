@@ -105,6 +105,12 @@ func _build_sfx() -> void:
 	_sfx["whoosh"] = _render([[0.0, 0.0, 0.22, 0.18, "noise_soft"]])
 	_sfx["countdown"] = _seq([[880.0, 0.12]], 0.3, "triangle")
 	_sfx["go"] = _seq([[1174.7, 0.22]], 0.35, "triangle")
+	_sfx["combo"] = _seq([[784.0, 0.06], [987.8, 0.06], [1318.5, 0.14]], 0.3, "square_soft")
+	_sfx["milestone"] = _seq([[659.3, 0.08], [880.0, 0.08], [1318.5, 0.08], [1760.0, 0.22]], 0.3, "triangle")
+	_sfx["unlock"] = _seq([[523.3, 0.07], [784.0, 0.07], [1046.5, 0.07], [1568.0, 0.28]], 0.32, "triangle")
+	_sfx["purchase"] = _seq([[1318.5, 0.05], [1975.5, 0.05], [2637.0, 0.18]], 0.26, "square_soft")
+	_sfx["reward"] = _seq([[784.0, 0.09], [1046.5, 0.09], [1318.5, 0.09], [1568.0, 0.09], [2093.0, 0.3]], 0.3, "triangle")
+	_sfx["error"] = _render([[220.0, 180.0, 0.18, 0.35, "square_soft"]])
 
 
 func _osc(wave: String, phase: float) -> float:

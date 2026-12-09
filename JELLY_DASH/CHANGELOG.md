@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0] – 2026-12-09 — Phase 2: Visual Polish
+
+### Added
+- **Animated splash screen** (Jelly drops in, squashes, logo + slogan pop in; tap to skip) after the static boot splash.
+- **App icon set** rasterised from the vector master by `tools/export_icons.gd`: launcher 48–512 px, Android adaptive foreground/background (432 px, ground on the background layer so masks never cut it), iOS 76–180 px + 1024 App Store, Google Play 512. Wired into the Android and iOS export presets.
+- **Logo PNGs** (`assets/logos/logo_jelly_dash.png`, `logo_wordmark.png`, transparent) rendered by `tools/render_brand.gd`.
+- **Combo system:** coins and cleared patterns chained within 2.2 s build a combo (+1 score per link, capped at +10); "COMBO xN" counter on the HUD from x3.
+- **Distance milestones:** every 250 m pays +5 coins (saved through the idempotent ledger) with a banner.
+- New SFX: combo, milestone, unlock, purchase, reward, error.
+
+### Fixed
+- Candy-wheel swirl wedges could self-intersect while spinning ("triangulation failed" errors in long runs). Wedges are now built from two parallel spiral edges.
+
 ## [0.1.0] – 2026-12-09 — Phase 1: Playable MVP
 
 ### Added

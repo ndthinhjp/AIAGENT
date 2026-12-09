@@ -149,3 +149,34 @@ func test_area_collision_matches_catalog() -> void:
 	await frames(4)
 	check(hits[0] >= 1, "hit when overlapping by 4 px")
 	_teardown(g)
+
+
+func test_combo_chains_and_expires() -> void:
+	var g := _setup()
+	await frames(2)
+	g.start_run()
+	check_eq(g._bump_combo(), 0, "first event is worth no extra")
+	check_eq(g._bump_combo(), 1, "second chained event +1")
+	g._bump_combo()
+	check_eq(g.combo, 3, "combo counts chained events")
+	g._tick_combo(Game.COMBO_WINDOW + 0.1)
+	check_eq(g.combo, 0, "combo expires after the window")
+	check_eq(g.best_combo, 3, "best combo remembered")
+	for i in 40:
+		g._bump_combo()
+	check_eq(g._bump_combo(), Game.COMBO_MAX_BONUS, "combo bonus is capped")
+	_teardown(g)
+
+
+func test_milestone_pays_coins_once() -> void:
+	var g := _setup()
+	await frames(2)
+	g.start_run()
+	var before: int = SaveManager.get_total_coins()
+	g.distance = Game.MILESTONE_M * Game.PX_PER_METER + 1.0
+	g._check_milestone()
+	g._check_milestone()
+	check_eq(g.coins, Game.MILESTONE_COINS, "milestone coins added once")
+	check_eq(SaveManager.get_total_coins() - before, Game.MILESTONE_COINS, "milestone coins saved")
+	check_eq(g.coins_picked, 0, "milestone coins do not count as pickups")
+	_teardown(g)

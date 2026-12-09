@@ -6,6 +6,8 @@ const HOME_SCENE := preload("res://scenes/menus/home.tscn")
 const GAME_SCENE := preload("res://scenes/game/game.tscn")
 
 var current: Node
+## Animated brand splash at start-up (tests / tools switch it off).
+var show_splash := true
 var _fade: ColorRect
 var _busy := false
 
@@ -20,8 +22,20 @@ func _ready() -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_fade)
-	_swap(HOME_SCENE)
-	_fade_to(0.0, 0.35)
+	if show_splash:
+		var splash := SplashScreen.new()
+		layer.add_child(splash)
+		layer.move_child(splash, 0)
+		_fade.color.a = 0.0
+		_swap(HOME_SCENE)
+		await splash.finished
+		var t := splash.create_tween()
+		t.tween_property(splash, "modulate:a", 0.0, 0.3)
+		await t.finished
+		splash.queue_free()
+	else:
+		_swap(HOME_SCENE)
+		_fade_to(0.0, 0.35)
 
 
 func go_home() -> void:

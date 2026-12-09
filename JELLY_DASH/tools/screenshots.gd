@@ -39,8 +39,18 @@ func _run() -> void:
 	sm.data.tutorial_completed = true
 	root.get_node("LanguageManager").set_language(lang, false)
 	main = load("res://scenes/main/main.tscn").instantiate()
+	main.show_splash = false
 	root.add_child(main)
-	await _frames(60)
+	await _frames(10)
+	var cl := CanvasLayer.new()
+	cl.layer = 50
+	root.add_child(cl)
+	var splash: Control = load("res://scripts/ui/splash_screen.gd").new()
+	cl.add_child(splash)
+	await _frames(75)
+	await _shot("00_splash")
+	cl.queue_free()
+	await _frames(50)
 	await _shot("01_home")
 	var home = main.current
 	home._open_settings()
@@ -58,7 +68,9 @@ func _run() -> void:
 	game.start_run()
 	await _frames(260)
 	await _shot("05_gameplay")
-	await _frames(90)
+	game.hud.show_combo(7)
+	game.hud.show_banner(root.get_node("LanguageManager").text("HUD_MILESTONE", {"value": 250}), "+5")
+	await _frames(6)
 	await _shot("06_gameplay_b")
 	game.pause()
 	await _frames(40)

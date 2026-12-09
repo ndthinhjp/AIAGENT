@@ -47,6 +47,8 @@
 		"TUTORIAL_DONE": {"vi": "Tuyệt vời! Cứ thế mà chạy nhé!", "en": "Great! Keep dashing!"},
 		"TUTORIAL_SKIP": {"vi": "Bỏ qua", "en": "SKIP"},
 		"COUNTDOWN_GO": {"vi": "Chạy!", "en": "GO!"},
-		"WORLD_JELLY_LAND": {"vi": "Jelly Land", "en": "Jelly Land"}
+		"WORLD_JELLY_LAND": {"vi": "Jelly Land", "en": "Jelly Land"},
+		"HUD_COMBO": {"vi": "COMBO x{value}", "en": "COMBO x{value}"},
+		"HUD_MILESTONE": {"vi": "{value} m!", "en": "{value} m!"}
 	}
 }

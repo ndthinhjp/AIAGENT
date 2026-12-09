@@ -2,6 +2,7 @@ extends Obstacle
 ## Rolling swirl-candy wheel. Rolls toward Jelly faster than the world scrolls.
 
 const R := ObstacleCatalog.WHEEL_R
+const SWIRL := 0.9
 var _spin := 0.0
 
 
@@ -21,10 +22,20 @@ func _draw_art(ci: CanvasItem) -> void:
 	for i in wedges:
 		var a0 := _spin + TAU * i / wedges
 		var a1 := _spin + TAU * (i + 1) / wedges
+		# Swirl wedge: two parallel spiral edges joined by the outer arc
+		# (never self-intersects, so it always triangulates).
 		var poly := PackedVector2Array([c])
-		for k in 7:
-			var a := lerpf(a0, a1, k / 6.0) + 0.25 * sin(k / 6.0 * PI)
+		for k in range(1, 6):
+			var r := R * k / 5.0
+			var a := a0 + SWIRL * k / 5.0
+			poly.append(c + Vector2(cos(a), sin(a)) * r)
+		for k in range(1, 6):
+			var a := lerpf(a0, a1, k / 5.0) + SWIRL
 			poly.append(c + Vector2(cos(a), sin(a)) * R)
+		for k in range(4, 0, -1):
+			var r := R * k / 5.0
+			var a := a1 + SWIRL * k / 5.0
+			poly.append(c + Vector2(cos(a), sin(a)) * r)
 		DrawKit.fill(ci, poly, Color("#9466ff") if i % 2 == 0 else Color("#fff8ec"))
 	DrawKit.circle(ci, c, R * 0.3, Color("#ff5fa2"), 24)
 	DrawKit.circle(ci, c + Vector2(-3, -3), R * 0.12, Color(1, 1, 1, 0.8), 12)

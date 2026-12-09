@@ -15,6 +15,13 @@ const PLAYER_X_RATIO := 0.2
 const PX_PER_METER := 50.0
 const COIN_SCORE := 5
 const PATTERN_SCORE := 10
+## Combo: coins and cleared patterns chained within COMBO_WINDOW seconds.
+const COMBO_WINDOW := 2.2
+const COMBO_SHOW_AT := 3
+const COMBO_MAX_BONUS := 10
+## Distance milestones pay a small coin bonus.
+const MILESTONE_M := 250
+const MILESTONE_COINS := 5
 
 @onready var world: Node2D = $World
 @onready var background: ParallaxWorld = $World/Background
@@ -31,8 +38,13 @@ var state: State = State.READY
 var elapsed := 0.0
 var distance := 0.0
 var speed := 0.0
-var coins := 0
+var coins := 0          # coins earned this run (pickups + milestone bonuses)
+var coins_picked := 0   # coins picked up on the track (counted in the score)
 var bonus := 0
+var combo := 0
+var best_combo := 0
+var _combo_timer := 0.0
+var _next_milestone := MILESTONE_M
 var score := 0
 var run_id := ""
 var best_at_start := 0
@@ -87,8 +99,13 @@ func reset_run() -> void:
 	elapsed = 0.0
 	distance = 0.0
 	coins = 0
+	coins_picked = 0
 	bonus = 0
 	score = 0
+	combo = 0
+	best_combo = 0
+	_combo_timer = 0.0
+	_next_milestone = MILESTONE_M
 	_touches.clear()
 	_key_down = false
 	_ignore_until_release = false
@@ -189,6 +206,8 @@ func _physics_process(delta: float) -> void:
 			background.scroll(dx)
 			generator.advance(delta, speed, elapsed)
 			player.physics_step(delta, speed)
+			_tick_combo(delta)
+			_check_milestone()
 			_update_score()
 			if tutorial.is_active():
 				var h := generator.nearest_hazard_ahead()
@@ -208,7 +227,7 @@ func distance_m() -> int:
 
 
 func _update_score() -> void:
-	var s := distance_m() + coins * COIN_SCORE + bonus
+	var s := distance_m() + coins_picked * COIN_SCORE + bonus
 	if s != score:
 		score = s
 		hud.set_score(score)
@@ -217,8 +236,9 @@ func _update_score() -> void:
 func _on_pattern_cleared(_id: String) -> void:
 	if state != State.RUNNING:
 		return
-	bonus += PATTERN_SCORE
-	effects.popup("+%d" % PATTERN_SCORE, player.position + Vector2(0, -120), DesignTokens.WHITE)
+	var extra := _bump_combo()
+	bonus += PATTERN_SCORE + extra
+	effects.popup("+%d" % (PATTERN_SCORE + extra), player.position + Vector2(0, -120), DesignTokens.WHITE)
 	if tutorial.is_active():
 		tutorial.on_pattern_cleared()
 
@@ -229,11 +249,12 @@ func _on_coin_touched(area: Area2D) -> void:
 		return
 	coin.collect()
 	coins += 1
+	coins_picked += 1
+	bonus += _bump_combo()
 	SaveManager.commit_run_coins(run_id, coins)
 	AudioManager.play("coin", 0.04)
 	effects.burst("coin", coin.global_position)
-	var n := coins
-	hud.fly_coin(coin.get_global_transform_with_canvas().origin, func(): hud.set_coins(n, true))
+	hud.fly_coin(coin.get_global_transform_with_canvas().origin, func(): hud.set_coins(coins, true))
 
 
 func _on_hazard_hit(_area: Area2D) -> void:
@@ -266,6 +287,41 @@ func _finish_run() -> void:
 	if is_best:
 		effects.burst("confetti", Vector2(get_viewport_rect().size.x * 0.5, get_viewport_rect().size.y * 0.3))
 	game_over.show_results(score, SaveManager.get_best_score(), coins, distance_m(), is_best)
+
+
+# ------------------------------------------------------------------ combo & milestones
+
+## Registers a combo event; returns the extra score it is worth.
+func _bump_combo() -> int:
+	combo = combo + 1 if _combo_timer > 0.0 else 1
+	_combo_timer = COMBO_WINDOW
+	best_combo = maxi(best_combo, combo)
+	if combo >= COMBO_SHOW_AT:
+		hud.show_combo(combo)
+		if combo % 5 == 0:
+			AudioManager.play("combo")
+	return mini(combo - 1, COMBO_MAX_BONUS)
+
+
+func _tick_combo(delta: float) -> void:
+	if _combo_timer > 0.0:
+		_combo_timer -= delta
+		if _combo_timer <= 0.0:
+			if combo >= COMBO_SHOW_AT:
+				hud.hide_combo()
+			combo = 0
+
+
+func _check_milestone() -> void:
+	if distance_m() < _next_milestone:
+		return
+	var m := _next_milestone
+	_next_milestone += MILESTONE_M
+	coins += MILESTONE_COINS
+	SaveManager.commit_run_coins(run_id, coins)
+	hud.set_coins(coins, true)
+	hud.show_banner(LanguageManager.text("HUD_MILESTONE", {"value": m}), "+%d" % MILESTONE_COINS)
+	AudioManager.play("milestone")
 
 
 # ------------------------------------------------------------------ pause

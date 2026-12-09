@@ -14,4 +14,12 @@ done < <(find scripts tests tools -name '*.gd')
 [ $fail -eq 0 ] || exit 1
 echo "Parse gate: OK"
 timeout 600 "$GODOT" --headless --path . --script res://tests/run_tests.gd -- "${1:-}" 2>&1 | grep -vE "^Godot Engine|^$|ObjectDB instances leaked|at: cleanup"
-exit ${PIPESTATUS[0]}
+status=${PIPESTATUS[0]}
+# UI-fit checks need real font metrics -> re-run them with a display if possible.
+if [ -z "${1:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
+  echo "UI fit (Xvfb, real font metrics):"
+  timeout 300 xvfb-run -a "$GODOT" --path . --resolution 1280x720 --rendering-driver opengl3 \
+    --script res://tests/run_tests.gd -- test_ui_fit 2>&1 | grep -E "PASS|FAIL|^ +- |tests,"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+fi
+exit $status

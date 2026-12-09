@@ -13,6 +13,11 @@ var _label: Label
 var _font_size := DesignTokens.FONT_BUTTON
 var _icon_size := 0.0
 var _min_width := 0.0
+## Tighter side padding (for tab rows that must fit long translations).
+var compact := false:
+	set(v):
+		compact = v
+		if _box: _refresh_min_size()
 var _height := DesignTokens.BUTTON_H_MEDIUM
 var _round := false
 var _tween: Tween
@@ -99,7 +104,7 @@ func get_label() -> Label:
 ## the (translated) label is pushed into custom_minimum_size instead.
 func _refresh_min_size() -> void:
 	var m := _box.get_combined_minimum_size()
-	var pad := 0.0 if _round else DesignTokens.SPACE_XXL * 1.4
+	var pad := 0.0 if _round else (DesignTokens.SPACE_L * 1.4 if compact else DesignTokens.SPACE_XXL * 1.4)
 	custom_minimum_size = Vector2(maxf(m.x + pad, maxf(_min_width, _height)), _height)
 	_layout()
 

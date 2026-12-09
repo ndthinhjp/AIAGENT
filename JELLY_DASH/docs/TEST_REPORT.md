@@ -1,8 +1,26 @@
-# JELLY DASH – Test Report (Phase 1)
+# JELLY DASH – Test Report (0.5.0)
 
 Ngày: 2026-12-09 · Engine: Godot 4.3-stable · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
 
+## 0. Tóm tắt 0.5.0 (Phase 1–5)
+
+| Hạng mục | Kết quả |
+|---|---|
+| Test tự động (headless) | **68 test / 2.659 check, 0 lỗi** — unit (motor, difficulty, save, progression, ads), localization, gameplay (30 pattern), integration (luồng game, hồi sinh, x2 xu, UI vừa màn) |
+| Test bố cục UI với font thật (Xvfb) | **2 test / 48 check, 0 lỗi** — mọi bảng (Settings, Shop ×5 nhóm, Daily, Achievements, Worlds, Pause, Game Over + quảng cáo) vừa 1280×720 ở **vi và en** |
+| Benchmark logic (`tools/benchmark.gd`, 5 thế giới × 2 phút mô phỏng) | p99 ≤ **0,17 ms**/khung (ngân sách 60 FPS: 16,7 ms); số node ổn định (pool khởi động +~20 rồi không tăng) |
+| Render (`tools/render_stats.gd`, Xvfb + llvmpipe CPU) | trước tối ưu: **~7.500–9.800 draw call/khung, ~14 FPS** → sau khi bake nền vào texture: **~210–230 draw call/khung, ~43 FPS** (trên GPU thật sẽ cao hơn nhiều; phải đo lại trên máy thật) |
+| Ảnh chụp review | 1280×720, 1920×1080 (vi+en), 2400×1080 (20:9), 2048×1536 (4:3) — tất cả màn hình mới (Shop, Daily, Achievements, Worlds, Game Over có quảng cáo, quảng cáo test) |
+| Build | APK debug + **APK release ký thử** (apksigner verify OK, manifest: `com.jellydash.game` 0.5.0 / code 5, INTERNET, ACCESS_NETWORK_STATE, VIBRATE), Web |
+
+Lỗi phát hiện & sửa trong Phase 5:
+- Nền parallax tốn hàng nghìn draw call mỗi khung (vẽ lại 4 bản sao vector + đường viền khử răng cưa) → bake mỗi lớp một lần vào SubViewport ở đúng tỉ lệ màn hình, hiển thị bằng sprite.
+- Bảng Shop **tràn màn hình ở tiếng Việt** (rộng 1.281 px > 1.280) do 5 tab chữ dài → tab dùng padding gọn (`CandyButton.compact`), card trở về 1.120 px; thêm `test_ui_fit.gd` để chặn tái phát.
+- Ảnh tài liệu `docs/` bị đóng gói vào APK → thêm `docs/*` vào `exclude_filter` (APK release 48,1 → 46,8 MB; phần lớn dung lượng là engine 2 kiến trúc — AAB sẽ tách theo kiến trúc).
+
 ## 1. Kiểm thử tự động — `tools/run_tests.sh`
+
+*(Log và bảng dưới đây là của Phase 1; số liệu hiện tại ở mục 0. Chạy lại `tools/run_tests.sh` để xem log đầy đủ của 68 test.)*
 
 ```
 Parse gate: OK
@@ -71,12 +89,14 @@ Lỗi phát hiện & đã sửa trong vòng review: theme không áp vào Contro
 ## 3. Build
 | Mục | Kết quả |
 |---|---|
-| Android debug APK (ARMv7 + ARM64, ký debug, apksigner verify) | ✅ `export/android/JellyDash-debug.apk` (~49 MB, dữ liệu game ~0.7 MB) |
-| Web (no-threads) | ✅ chạy được trên Chromium headless: Home → Play → gameplay + tutorial |
-| iOS | ⚠️ Chỉ có cấu hình preset. Cần macOS + Xcode — **chưa build** |
+| Android debug APK (ARMv7 + ARM64, ký debug, apksigner verify) | ✅ `export/android/JellyDash-debug.apk` |
+| Android **release** APK (preset "Android Release", ký bằng keystore thử, apksigner verify) | ✅ `export/android/JellyDash-release.apk` (~46,8 MB) — keystore thật do chủ sở hữu tạo |
+| Android AAB (Gradle build + plugin AdMob) | ⬜ chưa — cần Android SDK đầy đủ + mạng tải dependency, xem `docs/RELEASE_CHECKLIST.md` |
+| Web (no-threads) | ✅ chạy được trên Chromium headless |
+| iOS | ⚠️ Chỉ có cấu hình preset + icon. Cần macOS + Xcode — **chưa build** |
 
 ## 4. Chưa kiểm thử / giới hạn còn lại
-- **Chưa chạy trên thiết bị Android thật** (môi trường không có thiết bị/emulator). Cần kiểm tra: cảm ứng thực, rung, safe area/tai thỏ, FPS máy yếu, chuyển nền/quay lại.
-- Hiệu năng 60 FPS mới đo gián tiếp (mô phỏng logic dài, pooling); cần profiler trên máy thật.
-- Âm thanh là bản tổng hợp tạm (Phase 2 thay bằng âm thanh sản xuất).
-- Shop hiển thị nhãn "SẮP CÓ / SOON" (Phase 3).
+- **Chưa chạy trên thiết bị Android/iOS thật** (môi trường không có thiết bị/emulator). Cần kiểm tra: cảm ứng thực, rung, safe area/tai thỏ, FPS & nhiệt độ máy yếu, chuyển nền/quay lại, mất mạng khi đang tải quảng cáo.
+- FPS mới đo trên GPU giả lập bằng CPU (llvmpipe); cần profiler trên máy thật.
+- `AdMobProvider` viết theo tài liệu plugin nhưng **chưa chạy với SDK thật**; consent UMP thật chưa nối. Bản release hiện tại không có plugin → không hiện quảng cáo (game vẫn chạy bình thường).
+- Chưa nộp store, chưa qua xét duyệt — **chưa phát hành**.

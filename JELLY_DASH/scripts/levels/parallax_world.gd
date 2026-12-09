@@ -1,8 +1,10 @@
 class_name ParallaxWorld
 extends Node2D
-## Multi-layer procedural background (sky, clouds, far hills, candy trees,
-## bushes, ground). Each layer is drawn ONCE as a seamless tile and scrolled by
-## moving its node — no per-frame redraw, so it is cheap on mobile.
+## Multi-layer procedural background (sky, clouds, far hills, scenery,
+## bushes, ground). Each layer is drawn ONCE as a seamless tile into an
+## off-screen texture ("baked") at the screen's real resolution, then shown by
+## 1–3 sprites that scroll. Hundreds of vector shapes cost a handful of draw
+## calls per frame, which keeps phones cool and smooth.
 
 const TILE := 2048.0
 
@@ -11,21 +13,20 @@ var palette: Dictionary = {}
 var ground_y := 600.0
 var view_size := Vector2(1280, 720)
 var _scroll := 0.0
-var _layers: Array = []   # [{node, factor}]
-var _sky: Node2D
+var _layers: Array = []   # [{node, factor, vp, drawer, band, sprites}]
+var _sky: Node2D          # the sky layer's drawer (kept for compatibility)
 var _ambient: CPUParticles2D
+var bake_scale := 1.0
 
 
 func _ready() -> void:
 	palette = WorldData.get_world(world_id)
-	_sky = Node2D.new()
-	add_child(_sky)
-	_sky.draw.connect(_draw_sky)
-	_add_layer(0.06, _draw_clouds)
-	_add_layer(0.16, _draw_far_hills)
-	_add_layer(0.38, _draw_mid_hills)
-	_add_layer(0.7, _draw_bushes)
-	_add_layer(1.0, _draw_ground)
+	_sky = _add_layer(0.0, func(ci, ox): if ox == 0.0: _draw_sky_on(ci), func(): return Vector2(0.0, ground_y + 2.0))
+	_add_layer(0.06, _draw_clouds, func(): return Vector2(0.0, ground_y * 0.62))
+	_add_layer(0.16, _draw_far_hills, func(): return Vector2(ground_y - 270.0, ground_y + 12.0))
+	_add_layer(0.38, _draw_mid_hills, func(): return Vector2(ground_y - 350.0, ground_y + 12.0))
+	_add_layer(0.7, _draw_bushes, func(): return Vector2(ground_y - 80.0, ground_y + 34.0))
+	_add_layer(1.0, _draw_ground, func(): return Vector2(ground_y - 12.0, maxf(view_size.y, ground_y + 200.0) + 40.0))
 	_ambient = CPUParticles2D.new()
 	_ambient.texture = DrawKit.soft_circle_texture()
 	add_child(_ambient)
@@ -115,11 +116,23 @@ func _setup_ambient() -> void:
 	p.emitting = true
 
 
-func _add_layer(factor: float, fn: Callable) -> void:
-	var n := Node2D.new()
-	add_child(n)
-	n.draw.connect(func(): for k in [-1, 0, 1, 2]: fn.call(n, k * TILE))
-	_layers.append({"node": n, "factor": factor})
+## A layer = an off-screen SubViewport holding a drawer (renders one seamless
+## tile, including what spills over from its neighbours) + sprites showing it.
+## band() returns the layer's vertical extent (top, bottom) in view coords.
+func _add_layer(factor: float, fn: Callable, band: Callable) -> Node2D:
+	var holder := Node2D.new()
+	add_child(holder)
+	var vp := SubViewport.new()
+	vp.transparent_bg = true
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	holder.add_child(vp)
+	var drawer := Node2D.new()
+	vp.add_child(drawer)
+	drawer.draw.connect(func(): for k in [-1, 0, 1]: fn.call(drawer, k * TILE))
+	_layers.append({"node": holder, "factor": factor, "vp": vp, "drawer": drawer, "band": band, "sprites": []})
+	return drawer
 
 
 func set_view(size: Vector2, ground: float) -> void:
@@ -128,16 +141,44 @@ func set_view(size: Vector2, ground: float) -> void:
 	if _ambient:
 		_ambient.position = Vector2(view_size.x * 0.5, ground_y * 0.5)
 		_ambient.emission_rect_extents = Vector2(view_size.x * 0.6, ground_y * 0.5)
-	_sky.queue_redraw()
-	for l in _layers:
-		l.node.queue_redraw()
+	_bake()
 	scroll(0.0)
+
+
+## Re-renders every layer texture once (on world / size changes only).
+func _bake() -> void:
+	if is_inside_tree():
+		bake_scale = clampf(get_viewport().get_final_transform().get_scale().x, 1.0, 2.0)
+	var s := bake_scale
+	for l in _layers:
+		var b: Vector2 = l.band.call()
+		var h := maxf(b.y - b.x, 1.0)
+		var vp: SubViewport = l.vp
+		vp.size = Vector2i(ceili(TILE * s), ceili(h * s))
+		var drawer: Node2D = l.drawer
+		drawer.transform = Transform2D(0.0, Vector2(s, s), 0.0, Vector2(0.0, -b.x * s))
+		drawer.queue_redraw()
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		var copies := 1 if float(l.factor) == 0.0 else int(ceil(view_size.x / TILE)) + 1
+		var sprites: Array = l.sprites
+		while sprites.size() < copies:
+			var sp := Sprite2D.new()
+			sp.centered = false
+			sp.texture = vp.get_texture()
+			l.node.add_child(sp)
+			sprites.append(sp)
+		for i in sprites.size():
+			var sp: Sprite2D = sprites[i]
+			sp.position = Vector2(i * TILE, b.x)
+			sp.scale = Vector2(1.0 / s, 1.0 / s)
+			sp.visible = i < copies
 
 
 func scroll(dx: float) -> void:
 	_scroll += dx
 	for l in _layers:
-		l.node.position.x = -fposmod(_scroll * float(l.factor), TILE)
+		if float(l.factor) > 0.0:
+			l.node.position.x = -fposmod(_scroll * float(l.factor), TILE)
 
 
 func C(key: String) -> Color:
@@ -158,8 +199,8 @@ func _wave(x: float, terms: Array) -> float:
 	return y
 
 
-func _draw_sky() -> void:
-	var w := view_size.x + 4.0
+func _draw_sky_on(_sky: CanvasItem) -> void:
+	var w := minf(view_size.x + 4.0, TILE)
 	var rect := PackedVector2Array([Vector2(-2, -2), Vector2(w, -2), Vector2(w, ground_y), Vector2(-2, ground_y)])
 	_sky.draw_polygon(rect, PackedColorArray([C("sky_top"), C("sky_top"), C("sky_bottom"), C("sky_bottom")]))
 	var sun := Vector2(view_size.x * 0.82, ground_y * 0.22)

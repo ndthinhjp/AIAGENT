@@ -63,6 +63,7 @@ func _ready() -> void:
 	for g in SkinCatalog.groups():
 		var b := CandyButton.make("SHOP_GROUP_" + String(g).to_upper(), "neutral", "", 64, 0)
 		b.get_label().add_theme_font_size_override("font_size", DesignTokens.FONT_CAPTION + 3)
+		b.compact = true
 		b.tapped.connect(func(): _show_group(g))
 		top.add_child(b)
 		_tabs[g] = b

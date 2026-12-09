@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.5.0] – 2026-12-09 — Phase 5: Mobile Release preparation
+
+> Not released: no store submission or review has happened. See `docs/RELEASE_CHECKLIST.md` for what still needs a real device, macOS or store accounts.
+
+### Performance
+- Parallax background layers (sky, clouds, hills, scenery, bushes, ground) are now **baked once into textures** at the screen's real resolution (SubViewport, re-baked only on world/size change) and scrolled as sprites: **~7,500–9,800 → ~220 draw calls per frame** (≈14 → 43 FPS on CPU-emulated GL).
+- `tools/benchmark.gd` (logic cost per frame, node/object counts per world) and `tools/render_stats.gd` (FPS + draw calls per world).
+
+### Release
+- New **"Android Release"** export preset: versionName 0.5.0 / versionCode 5, INTERNET + ACCESS_NETWORK_STATE for ads, keystore taken from `GODOT_ANDROID_KEYSTORE_RELEASE_*` environment variables (no secrets in the repo). A release APK was built and verified with a throwaway test key.
+- iOS preset version 0.5.0 / build 5; project version 0.5.0.
+- `docs/` is excluded from exported builds (screenshots were being packed into the APK).
+
+### Store & legal
+- `docs/STORE_LISTING.md`: vi/en title, subtitle, short & full descriptions, keywords (length-checked), release notes, content-rating answers, target-audience recommendation, Data safety / App Privacy draft.
+- `docs/PRIVACY_POLICY.md` + `docs/privacy_policy.html` (bilingual, AdMob disclosure; publisher name and contact e-mail to be filled in).
+- Store screenshots 1920×1080 (vi + en) and a 1024×500 feature graphic in `docs/store/`.
+- `docs/RELEASE_CHECKLIST.md`: done vs. to-do for testing, Android, iOS, ads, listing and rollout.
+
+### Fixed
+- Shop panel overflowed the screen in Vietnamese (1,281 px card on a 1,280 px screen) because of the five long group tabs. Tabs now use compact padding (`CandyButton.compact`).
+
+### Tests
+- `tests/integration/test_ui_fit.gd`: every modal (Settings, Shop in all 5 groups, Daily, Achievements, Worlds, Pause, Game Over with ad offers) fits 1280×720 in vi and en. Widths are checked headless; heights are checked under Xvfb, which `tools/run_tests.sh` runs automatically when available (headless font metrics are inflated).
+- 68 tests / 2,659 checks headless + 48 UI-fit checks with real font metrics, 0 failed.
+
 ## [0.4.0] – 2026-12-09 — Phase 4: Monetization
 
 ### Added

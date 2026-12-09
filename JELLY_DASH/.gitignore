@@ -3,6 +3,9 @@
 *.translation
 export/android/*.apk
 export/android/*.aab
+export/android/*.idsig
+*.keystore
+*.jks
 export/web/
 *.tmp
 # OS

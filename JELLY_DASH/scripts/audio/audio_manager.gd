@@ -1,0 +1,215 @@
+extends Node
+## Sound, music and haptics (autoload "AudioManager").
+## Phase 1 sounds are synthesised at startup (no third-party audio, tiny build).
+## Phase 2 can swap any entry for a recorded file without touching gameplay:
+## gameplay only ever calls AudioManager.play("<name>").
+
+const MIX_RATE := 22050
+const VOICES := 8
+
+var _sfx := {}
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+var _music: AudioStreamPlayer
+var _music_task := -1
+var _music_stream: AudioStreamWAV
+var _sfx_bus := 0
+var _music_bus := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_sfx_bus = _ensure_bus("SFX", -2.0)
+	_music_bus = _ensure_bus("Music", -9.0)
+	_build_sfx()
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_players.append(p)
+	_music = AudioStreamPlayer.new()
+	_music.bus = "Music"
+	add_child(_music)
+	apply_settings()
+	# Music is synthesised off the main thread so startup stays instant.
+	_music_task = WorkerThreadPool.add_task(_build_music)
+
+
+func _process(_delta: float) -> void:
+	if _music_task >= 0 and WorkerThreadPool.is_task_completed(_music_task):
+		WorkerThreadPool.wait_for_task_completion(_music_task)
+		_music_task = -1
+		_music.stream = _music_stream
+		_music.play()
+		set_process(false)
+
+
+func _exit_tree() -> void:
+	if _music_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_music_task)
+
+
+func _ensure_bus(bus_name: String, volume_db: float) -> int:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bus_name)
+		AudioServer.set_bus_send(idx, "Master")
+	AudioServer.set_bus_volume_db(idx, volume_db)
+	return idx
+
+
+func apply_settings() -> void:
+	AudioServer.set_bus_mute(_sfx_bus, not SaveManager.get_setting("sound"))
+	AudioServer.set_bus_mute(_music_bus, not SaveManager.get_setting("music"))
+
+
+func set_enabled(setting: String, enabled: bool) -> void:
+	SaveManager.set_setting(setting, enabled)
+	apply_settings()
+
+
+func play(sfx_name: String, pitch_jitter: float = 0.0, volume_db: float = 0.0) -> void:
+	if not _sfx.has(sfx_name):
+		push_warning("AudioManager: unknown sfx %s" % sfx_name)
+		return
+	var p := _players[_next]
+	_next = (_next + 1) % VOICES
+	p.stream = _sfx[sfx_name]
+	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.volume_db = volume_db
+	p.play()
+
+
+func vibrate(ms: int) -> void:
+	if SaveManager.get_setting("vibration"):
+		Input.vibrate_handheld(ms)
+
+
+func has_sfx(sfx_name: String) -> bool:
+	return _sfx.has(sfx_name)
+
+
+# ------------------------------------------------------------------ synthesis
+
+func _build_sfx() -> void:
+	# notes: [freq_start, freq_end, duration, volume, wave]
+	_sfx["jump"] = _render([[330.0, 720.0, 0.16, 0.5, "sine"], [660.0, 1300.0, 0.12, 0.15, "sine"]])
+	_sfx["land"] = _render([[170.0, 90.0, 0.09, 0.55, "sine"]])
+	_sfx["coin"] = _seq([[1318.5, 0.06], [1975.5, 0.16]], 0.32, "square_soft")
+	_sfx["hit"] = _render([[420.0, 90.0, 0.32, 0.55, "square_soft"], [0.0, 0.0, 0.18, 0.35, "noise"]])
+	_sfx["click"] = _render([[900.0, 600.0, 0.05, 0.4, "sine"]])
+	_sfx["game_over"] = _seq([[523.3, 0.16], [440.0, 0.16], [349.2, 0.34]], 0.38, "triangle")
+	_sfx["new_best"] = _seq([[523.3, 0.1], [659.3, 0.1], [784.0, 0.1], [1046.5, 0.3]], 0.35, "triangle")
+	_sfx["whoosh"] = _render([[0.0, 0.0, 0.22, 0.18, "noise_soft"]])
+	_sfx["countdown"] = _seq([[880.0, 0.12]], 0.3, "triangle")
+	_sfx["go"] = _seq([[1174.7, 0.22]], 0.35, "triangle")
+
+
+func _osc(wave: String, phase: float) -> float:
+	match wave:
+		"sine":
+			return sin(TAU * phase)
+		"triangle":
+			return 1.0 - 4.0 * absf(fposmod(phase, 1.0) - 0.5)
+		"square_soft":
+			return tanh(sin(TAU * phase) * 3.0) * 0.7
+		"noise":
+			return randf_range(-1.0, 1.0)
+		"noise_soft":
+			return randf_range(-1.0, 1.0) * 0.6
+	return 0.0
+
+
+## Layered sweeps mixed together.
+func _render(layers: Array) -> AudioStreamWAV:
+	var dur := 0.0
+	for l in layers:
+		dur = maxf(dur, l[2])
+	var n := int(dur * MIX_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	for l in layers:
+		var phase := 0.0
+		var ln := int(float(l[2]) * MIX_RATE)
+		for i in ln:
+			var u := float(i) / ln
+			var f: float = lerpf(l[0], l[1], u)
+			phase += f / MIX_RATE
+			var env := minf(1.0, i / (0.004 * MIX_RATE)) * pow(1.0 - u, 2.0)
+			buf[i] += _osc(l[4], phase) * env * float(l[3])
+	return _to_wav(buf)
+
+
+## A short melodic sequence of [freq, duration] notes.
+func _seq(notes: Array, volume: float, wave: String) -> AudioStreamWAV:
+	var buf := PackedFloat32Array()
+	for nt in notes:
+		var ln := int(float(nt[1]) * MIX_RATE)
+		var phase := 0.0
+		for i in ln:
+			var u := float(i) / ln
+			phase += float(nt[0]) / MIX_RATE
+			var env := minf(1.0, i / (0.005 * MIX_RATE)) * pow(1.0 - u, 1.5)
+			buf.append(_osc(wave, phase) * env * volume)
+	return _to_wav(buf)
+
+
+func _to_wav(buf: PackedFloat32Array, loop: bool = false) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(buf.size() * 2)
+	for i in buf.size():
+		bytes.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = MIX_RATE
+	w.stereo = false
+	w.data = bytes
+	if loop:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_end = buf.size()
+	return w
+
+
+## Cheerful 8-bar loop (I–vi–IV–V in C major, 112 BPM): soft bass, plucked
+## chords and a pentatonic melody. Runs on a worker thread.
+func _build_music() -> void:
+	var bpm := 112.0
+	var beat := 60.0 / bpm
+	var bars := 8
+	var total := int(bars * 4 * beat * MIX_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(total)
+	var chords := [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]]
+	var bass := [65.4, 55.0, 87.3, 98.0]
+	var melody := [0, 2, 4, 2, 7, 4, 2, 0, 9, 7, 4, 2, 4, 7, 9, 12]
+	var scale := [523.3, 587.3, 659.3, 698.5, 784.0, 880.0, 987.8, 1046.5, 1174.7, 1318.5, 1396.9, 1568.0, 1760.0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for bar in bars:
+		var c: Array = chords[bar % 4]
+		var bar_start := int(bar * 4 * beat * MIX_RATE)
+		for b in 4:
+			var s := bar_start + int(b * beat * MIX_RATE)
+			_add_note(buf, s, bass[bar % 4] * (2.0 if b % 2 == 1 else 1.0), beat * 0.9, 0.22, "triangle")
+			for f in c:
+				_add_note(buf, s + int(beat * 0.5 * MIX_RATE), f, beat * 0.45, 0.06, "sine")
+		for e in 8:
+			if rng.randf() < 0.72:
+				var idx: int = melody[(bar * 8 + e) % melody.size()] % scale.size()
+				_add_note(buf, bar_start + int(e * beat * 0.5 * MIX_RATE), scale[idx], beat * 0.42, 0.07, "triangle")
+	_music_stream = _to_wav(buf, true)
+
+
+func _add_note(buf: PackedFloat32Array, start: int, freq: float, dur: float, vol: float, wave: String) -> void:
+	var n := int(dur * MIX_RATE)
+	var phase := 0.0
+	for i in n:
+		var idx := start + i
+		if idx >= buf.size():
+			return
+		var u := float(i) / n
+		phase += freq / MIX_RATE
+		var env := minf(1.0, i / (0.01 * MIX_RATE)) * pow(1.0 - u, 1.8)
+		buf[idx] += _osc(wave, phase) * env * vol

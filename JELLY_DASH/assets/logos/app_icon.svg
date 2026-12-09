@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd0ff"/>
+      <stop offset="1" stop-color="#b9a1ff"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa3cb"/>
+      <stop offset="1" stop-color="#f2559a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <circle cx="512" cy="470" r="400" fill="url(#glow)"/>
+  <!-- ground -->
+  <path d="M0 800 Q256 760 512 800 T1024 800 V1024 H0 Z" fill="#6fe0a8"/>
+  <path d="M0 850 Q256 810 512 850 T1024 850 V1024 H0 Z" fill="#ffd6e7"/>
+  <ellipse cx="512" cy="812" rx="250" ry="38" fill="#3a2357" opacity="0.18"/>
+  <!-- jelly body -->
+  <path d="M232 800 C214 640 236 380 512 352 C788 380 810 640 792 800 Z" fill="#d93a80"/>
+  <path d="M250 790 C234 640 254 398 512 372 C770 398 790 640 774 790 Z" fill="url(#body)"/>
+  <ellipse cx="512" cy="600" rx="190" ry="140" fill="#ffffff" opacity="0.18"/>
+  <!-- highlights -->
+  <ellipse cx="370" cy="455" rx="70" ry="28" transform="rotate(-32 370 455)" fill="#ffffff" opacity="0.9"/>
+  <circle cx="452" cy="418" r="13" fill="#ffffff" opacity="0.9"/>
+  <circle cx="680" cy="690" r="16" fill="#ffffff" opacity="0.38"/>
+  <!-- eyes -->
+  <ellipse cx="420" cy="570" rx="40" ry="54" fill="#3a2357"/>
+  <ellipse cx="604" cy="570" rx="40" ry="54" fill="#3a2357"/>
+  <circle cx="406" cy="548" r="17" fill="#ffffff"/>
+  <circle cx="590" cy="548" r="17" fill="#ffffff"/>
+  <circle cx="432" cy="590" r="8" fill="#ffffff"/>
+  <circle cx="616" cy="590" r="8" fill="#ffffff"/>
+  <!-- cheeks & smile -->
+  <ellipse cx="350" cy="650" rx="40" ry="22" fill="#ff5a80" opacity="0.45"/>
+  <ellipse cx="674" cy="650" rx="40" ry="22" fill="#ff5a80" opacity="0.45"/>
+  <path d="M472 640 Q512 690 552 640" stroke="#3a2357" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <!-- motion streaks -->
+  <path d="M120 520 H200" stroke="#ffffff" stroke-width="26" stroke-linecap="round" opacity="0.85"/>
+  <path d="M90 610 H190" stroke="#ffffff" stroke-width="26" stroke-linecap="round" opacity="0.7"/>
+  <path d="M140 700 H205" stroke="#ffffff" stroke-width="26" stroke-linecap="round" opacity="0.55"/>
+</svg>

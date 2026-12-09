@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"_doc": "Per-world palettes for ParallaxWorld. Phase 3 adds candy_city, magic_forest, sweet_desert, ice_kingdom.",
+	"worlds": {
+		"jelly_land": {
+			"name_key": "WORLD_JELLY_LAND",
+			"sky_top": "#7fd0ff", "sky_bottom": "#ffe3f1", "sun": "#fff6c2",
+			"cloud": "#ffffff", "cloud_shade": "#e8f0ff",
+			"hill_far": "#c9b6ff", "hill_far_shade": "#b49cf5",
+			"hill_mid": "#8de9c4", "hill_mid_shade": "#6fd8ae",
+			"trunk": "#fff1e0", "tree_tops": ["#ff8cc2", "#ffd23f", "#9466ff", "#4fc3ff"],
+			"bush": "#5fd99f", "bush_shade": "#3fbf86",
+			"grass": "#6fe0a8", "grass_dark": "#3cbf84",
+			"soil": "#ffd6e7", "soil_dark": "#f7b0cf",
+			"sprinkles": ["#ff5fa2", "#ffd23f", "#4fc3ff", "#9466ff", "#ffffff"]
+		}
+	}
+}

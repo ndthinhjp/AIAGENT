@@ -47,10 +47,11 @@ func press() -> void:
 	buffer_timer = cfg.jump_buffer_time
 
 
+## Ends the hold. A press that has not been consumed yet still fires as a short
+## hop, so even a tap shorter than one physics frame is never lost.
 func release() -> void:
 	holding = false
 	lift_active = false
-	buffer_timer = 0.0
 
 
 ## Advance the simulation. Returns a bitmask of EV_* events.

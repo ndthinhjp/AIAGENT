@@ -30,19 +30,19 @@ func _draw_art(ci: CanvasItem) -> void:
 	while x < w - 16.0:
 		ci.draw_line(Vector2(x, top), Vector2(x, bottom - 24), Color("#d79858"), 3.0, true)
 		x += 30.0
-	# Pink icing with drips.
-	var icing := PackedVector2Array([Vector2(0, bottom - 34)])
+	# Pink icing with rounded drips: a clean outline (no duplicate vertices).
+	var base := bottom - 8.0
+	var icing := PackedVector2Array([Vector2(w, bottom - 34), Vector2(0, bottom - 34)])
 	var drips := maxi(3, int(w / 42.0))
-	for i in drips + 1:
-		var px := w * i / drips
-		var depth := 10.0 + (14.0 if i % 2 == 1 else 4.0)
-		icing.append(Vector2(px - w / drips * 0.5, bottom - 6 + depth * 0.3))
-		icing.append(Vector2(px, bottom - 6 + (depth if i % 2 == 1 else 0.0)))
-	icing.append(Vector2(w, bottom - 34))
-	var ic := PackedVector2Array()
-	for p in icing:
-		ic.append(Vector2(clampf(p.x, 0.0, w), p.y))
-	DrawKit.fill(ci, ic, Color("#ff8cc2"))
+	for i in drips:
+		var x0 := w * i / drips
+		var x1 := w * (i + 1) / drips
+		var depth := 16.0 if i % 2 == 0 else 7.0
+		for k in 7:
+			var u := k / 7.0
+			icing.append(Vector2(lerpf(x0, x1, u), base + depth * sin(PI * u)))
+	icing.append(Vector2(w, base))
+	DrawKit.fill(ci, icing, Color("#ff8cc2"))
 	ci.draw_line(Vector2(10, bottom - 28), Vector2(w * 0.45, bottom - 28), Color(1, 1, 1, 0.6), 4.0, true)
 	# Sprinkles on the icing.
 	var cols := [Color("#ffd23f"), Color("#4fc3ff"), Color("#fff8ec"), Color("#9466ff")]

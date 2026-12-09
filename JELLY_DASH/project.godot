@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; JELLY DASH — Bounce. Fly. Don't fall!
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -7,15 +12,13 @@ config_version=5
 
 config/name="JELLY DASH"
 config/description="Bounce. Fly. Don't fall!"
-config/version="0.5.0"
+config/version="0.6.0"
 run/main_scene="res://scenes/main/main.tscn"
 config/quit_on_go_back=false
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.5", "GL Compatibility")
 boot_splash/bg_color=Color(1, 0.972549, 0.92549, 1)
-boot_splash/show_image=true
-boot_splash/image="res://assets/icons/icon_256.png"
 boot_splash/fullsize=false
-boot_splash/use_filter=true
+boot_splash/image="res://assets/icons/icon_256.png"
 config/icon="res://assets/logos/app_icon.svg"
 
 [autoload]
@@ -33,6 +36,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob/plugin.cfg")
+
 [input]
 
 jump={
@@ -49,14 +56,6 @@ pause={
 ]
 }
 
-[input_devices]
-
-pointing/emulate_mouse_from_touch=true
-
-[internationalization]
-
-locale/fallback="en"
-
 [layer_names]
 
 2d_physics/layer_1="player"
@@ -65,12 +64,11 @@ locale/fallback="en"
 
 [physics]
 
-common/physics_ticks_per_second=60
 common/max_physics_steps_per_frame=4
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.560784, 0.847059, 1, 1)
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.560784, 0.847059, 1, 1)

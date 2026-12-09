@@ -1,16 +1,16 @@
-# JELLY DASH — Quảng cáo (Phase 4)
+# JELLY DASH — Quảng cáo (AdMob)
 
 ## Kiến trúc
 
 ```
 Gameplay / UI ──► AdsManager (autoload) ──► AdsProvider (interface)
-                     │  AdsPolicy (giới hạn tần suất, thuần logic)   ├─ MockAdsProvider  (debug / PC / test)
-                     │  xác thực phần thưởng theo token              ├─ AdMobProvider    (Android/iOS qua plugin AdMob)
+                     │  AdsPolicy (giới hạn tần suất, thuần logic)   ├─ MockAdsProvider  (debug trên PC / test)
+                     │  xác thực phần thưởng theo token              ├─ AdMobProvider    (Android/iOS — plugin Poing Studios v5)
                      └  consent → preload → retry có back-off        └─ AdsProvider      (không quảng cáo)
 ```
 
 - Gameplay **chỉ** gọi `AdsManager`; đổi SDK không ảnh hưởng gameplay.
-- `provider: "auto"` trong `data/config/ads_config.json`: dùng AdMob nếu plugin có trên thiết bị, bản debug dùng mock, bản release không có plugin thì **không có quảng cáo** (game vẫn chạy bình thường).
+- `provider: "auto"` trong `data/config/ads_config.json`: trên điện thoại có plugin AdMob native → AdMob; chạy trên PC bản debug → mock ("TEST AD"); còn lại → không quảng cáo (game vẫn chạy bình thường).
 
 ## Vị trí quảng cáo
 
@@ -37,17 +37,32 @@ Mọi con số nằm trong `ads_config.json → policy`.
    "ios": {"rewarded": "...", "interstitial": "..."}}
   ```
   ID thật chỉ được dùng trong **bản release**; bản debug luôn dùng ID test.
-- App ID AdMob (dạng `ca-app-pub-XXXX~YYYY`) khai báo trong cấu hình plugin Android (`AndroidManifest`/export) và `Info.plist` (iOS) — không nằm trong code.
+- **App ID** AdMob (dạng `ca-app-pub-XXXX~YYYY`): Project → Project Settings → General → **Admob** → Android / iOS → `app_id` (lưu trong `project.godot`, mục `[admob]`). Hiện đang là **App ID test của Google**; thay bằng App ID của bạn trước khi build release. App ID không phải bí mật (nằm sẵn trong APK).
+- **Cảnh báo:** bản release **không có** `ads_production.json` sẽ hiện quảng cáo **test** (không có doanh thu). Đây là cố ý để thử trên máy thật; nhớ thêm file trước khi build bản nộp store.
 
 ## Consent & quyền riêng tư
 - `AdsManager` xin consent trước khi tải quảng cáo. Với trạng thái chưa rõ, chỉ yêu cầu quảng cáo **không cá nhân hóa**.
 - Cài đặt → Quyền riêng tư có nút **Tùy chọn quảng cáo** (privacy options form của UMP trên thiết bị thật).
 - Game không tự thu thập dữ liệu cá nhân; xem `docs/PRIVACY_POLICY.md`.
 
-## Trạng thái — cần làm trên máy có Android SDK/Gradle (chưa thể làm trong môi trường này)
-1. Cài plugin AdMob cho Godot 4.3 vào `addons/` + `android/plugins/` và bật **Use Gradle Build** trong preset Android.
-2. Khai báo App ID AdMob trong cấu hình plugin.
-3. Kiểm tra `AdMobProvider` với plugin thật: tên singleton/signal trong `admob_provider.gd` được viết theo API tài liệu của plugin **nhưng chưa chạy thử trên thiết bị**. Nếu plugin dùng tên khác, chỉ cần sửa file này.
-4. Nối luồng consent UMP của plugin vào `AdMobProvider.request_consent()` / `show_privacy_options()`.
-5. Thử trên máy thật với ID test: rewarded hoàn tất / đóng sớm / không có mạng; interstitial đúng tần suất.
-6. Chỉ sau đó mới thêm `ads_production.json` và build release.
+## Plugin AdMob (đã tích hợp)
+- Plugin: **Poing Studios godot-admob-plugin v5.1.0** (MIT), nằm trong `addons/admob/` và được bật sẵn trong `project.godot`. Yêu cầu **Godot ≥ 4.5** — dự án đã nâng lên **Godot 4.5.1**.
+- `AdMobProvider` (`scripts/ads/admob_provider.gd`) dùng API GDScript của plugin: `MobileAds`, `RewardedAdLoader`/`RewardedAd`, `InterstitialAdLoader`/`InterstitialAd`, `OnUserEarnedRewardListener`, `FullScreenContentCallback`, UMP (`UserMessagingPlatform`, `ConsentRequestParameters`). Script plugin được nạp **lười** — bản build không có plugin native vẫn chạy.
+- Giới hạn nội dung quảng cáo: `max_ad_content_rating = "PG"`.
+- Thưởng chỉ khi SDK gọi `on_user_earned_reward` cho đúng lần hiện đó; nếu SDK báo "đã đóng" trước "đã nhận thưởng", provider chờ 0,5 s để không mất thưởng hợp lệ. Thưởng đến sau khi đã kết thúc bị bỏ qua.
+- Test: `tests/unit/test_admob_provider.gd` chạy provider với **mock chính thức của plugin** (cùng tên signal như SDK native): tải/hiện/đóng, thưởng đúng một lần, thưởng đến muộn, đóng sớm không thưởng, lỗi hiển thị, interstitial, và luồng đầy đủ qua `AdsManager`.
+
+## Build Android có AdMob
+1. Mở dự án bằng **Godot 4.5.1**. Lần đầu mở editor, plugin tự tải thư viện Android vào `addons/admob/android/bin/` (bị git-ignore theo quy ước của plugin); hoặc dùng **Project → Tools → AdMob Manager → Android → Download & Install**.
+2. **Project → Install Android Build Template** (tạo thư mục `android/`, đã git-ignore).
+3. Editor Settings → Export → Android: Android SDK (cần `platforms;android-35`, `build-tools;35.0.0`, `ndk;28.1.13356709`) và Java SDK 17+.
+4. Hai preset Android đã bật **Use Gradle Build** và nén thư viện native.
+5. Export: preset "Android" (debug, luôn dùng quảng cáo test) hoặc "Android Release" (ký bằng keystore của bạn — xem `RELEASE_CHECKLIST.md`). Gradle cần mạng tới `dl.google.com` và Maven Central lần build đầu.
+
+Đã kiểm chứng trong môi trường phát triển: build Gradle debug + release thành công; manifest có `com.google.android.gms.ads.APPLICATION_ID`, các plugin `PoingGodotAdMob*`, quyền `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`; APK release (59 MB, ARMv7 + ARM64) ký và `apksigner verify` OK.
+
+## Còn phải làm
+1. **Chạy APK trên điện thoại thật** (môi trường phát triển không có thiết bị/emulator): quảng cáo test hiện ra, xem hết → được thưởng, đóng sớm → không, mất mạng → nút xem quảng cáo không hiện, interstitial đúng tần suất.
+2. Kiểm tra form consent UMP: trong AdMob → Privacy & messaging tạo thông báo GDPR; thử bằng chế độ debug geography EEA.
+3. Thay App ID test bằng App ID thật (Project Settings → Admob), tạo `ads_production.json` với 2 Ad unit ID thật, build release.
+4. iOS: tải `ios-template` của plugin, điền App ID trong `ios/plugins/poing-godot-admob-ads.gdip`, build trên macOS/Xcode; thêm App Tracking Transparency.

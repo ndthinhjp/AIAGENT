@@ -12,3 +12,5 @@ export/web/
 .DS_Store
 Thumbs.db
 data/config/ads_production.json
+# Android build template (Project > Install Android Build Template)
+/android/

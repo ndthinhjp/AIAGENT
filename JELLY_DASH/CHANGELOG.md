@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.0] – 2026-12-09 — Godot 4.5.1 + AdMob integration
+
+### Changed
+- **Engine upgraded from Godot 4.3 to 4.5.1** (required by the AdMob plugin). No code changes were needed; `.uid` files added as Godot 4.4+ expects. Version 0.6.0 / code 6.
+- All Android presets use **Gradle build** with compressed native libraries; new preset **"Android Play (AAB)"** for Google Play.
+- Android build template (`android/`) and the plugin's Android binaries are git-ignored and installed by the editor.
+
+### Added
+- **Poing Studios godot-admob-plugin v5.1.0** (MIT) vendored in `addons/admob/` (without its C# sources and AI-assistant files) and enabled.
+- `AdMobProvider` rewritten against the plugin's real GDScript API (`MobileAds`, `RewardedAdLoader`/`RewardedAd`, `InterstitialAdLoader`/`InterstitialAd`, `OnUserEarnedRewardListener`, UMP consent + privacy options form). The previous version targeted a singleton API the plugin does not have and would never have shown ads.
+- Ads limited to content rating PG. A late "reward earned" callback (after "dismissed") is still honoured within 0.5 s; stray rewards are ignored.
+- Release builds log a warning when they would show Google test ads (no `ads_production.json`).
+
+### Tests
+- `tests/unit/test_admob_provider.gd` (7 tests) drives the provider through the plugin's official desktop mocks. 75 tests / 2,679 checks + 48 UI-fit checks, 0 failed.
+
+### Verified builds
+- Debug APK, release APK (59 MB) and AAB built with Gradle, signed with a test key and verified; manifest contains the AdMob App ID (Google test ID for now) and plugin entries. **Not yet run on a physical device.**
+
 ## [0.5.0] – 2026-12-09 — Phase 5: Mobile Release preparation
 
 > Not released: no store submission or review has happened. See `docs/RELEASE_CHECKLIST.md` for what still needs a real device, macOS or store accounts.

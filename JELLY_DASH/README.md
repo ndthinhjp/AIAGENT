@@ -2,10 +2,10 @@
 
 **BOUNCE. FLY. DON'T FALL!**
 
-Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một ngón tay) — Godot 4.3 / GDScript, Android & iOS, song ngữ Tiếng Việt / English.
+Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một ngón tay) — Godot 4.5 / GDScript, Android & iOS, song ngữ Tiếng Việt / English.
 
-> Trạng thái **0.5.0 — Phase 1–5 đã làm xong phần có thể làm trong repo và đã kiểm thử tự động** (xem `docs/TEST_REPORT.md`).
-> **Chưa phát hành**: chưa thử trên máy thật, chưa build iOS (cần macOS), chưa có AAB/plugin AdMob thật (cần Gradle + thiết bị), chưa nộp store. Các bước còn lại: `docs/RELEASE_CHECKLIST.md`.
+> Trạng thái **0.6.0 — Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`).
+> **Chưa phát hành**: chưa thử trên máy thật, chưa build iOS (cần macOS), chưa nộp store. Các bước còn lại: `docs/RELEASE_CHECKLIST.md`.
 
 ![Home](docs/screenshots/01_home_vi.png)
 
@@ -13,11 +13,12 @@ Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một n
 
 | Việc | Lệnh |
 |---|---|
-| Mở trong editor | Godot **4.3** → Import → chọn `project.godot` |
+| Mở trong editor | Godot **4.5.1** → Import → chọn `project.godot` |
 | Chạy test (headless) | `GODOT=/đường/dẫn/godot tools/run_tests.sh` |
 | Kiểm tra pattern chướng ngại vật | `godot --headless --path . --script res://tools/validate_patterns.gd` |
 | Chụp ảnh review UI (cần màn hình / Xvfb) | `godot --path . --resolution 1280x720 --script res://tools/screenshots.gd -- vi <thư_mục>` |
-| Xuất APK debug Android | `godot --headless --path . --export-debug "Android" export/android/JellyDash-debug.apk` |
+| Xuất APK debug Android (Gradle) | `godot --headless --path . --export-debug "Android" export/android/JellyDash-debug.apk` |
+| Xuất AAB cho Google Play | `godot --headless --path . --export-release "Android Play (AAB)" export/android/JellyDash-release.aab` |
 | Xuất APK release Android (ký bằng keystore của bạn) | xem `docs/RELEASE_CHECKLIST.md` → *Ký bản release* |
 | Benchmark logic / đo draw call | `godot --headless --path . --script res://tools/benchmark.gd` · `xvfb-run godot --path . --script res://tools/render_stats.gd` |
 | Xuất icon / logo | `tools/export_icons.gd`, `tools/render_brand.gd` (cần Xvfb) |
@@ -26,9 +27,12 @@ Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một n
 **Điều khiển:** chạm/giữ màn hình (hoặc Space / ↑ / W trên PC) để nhảy — giữ lâu hơn để bay cao hơn, thả tay để rơi. Esc / P / nút Back Android = tạm dừng.
 
 ### Android
-- Preset "Android" (debug) dùng template dựng sẵn (không cần Gradle), ARMv7 + ARM64, quyền `VIBRATE`.
-- Preset "Android Release": như trên + `INTERNET`/`ACCESS_NETWORK_STATE` (cho quảng cáo), versionCode 5 / 0.5.0, keystore lấy từ biến môi trường `GODOT_ANDROID_KEYSTORE_RELEASE_*` (không lưu mật khẩu trong repo).
-- Editor Settings cần: *Android SDK path* (có `platform-tools/adb` và `build-tools/<ver>/apksigner`), *Java SDK path* (JDK 17+), debug keystore.
+- Cả 3 preset dùng **Gradle build** (bắt buộc cho plugin AdMob), ARMv7 + ARM64, versionCode 6 / 0.6.0:
+  - "Android" — APK debug (quảng cáo test).
+  - "Android Release" — APK release để cài thử.
+  - "Android Play (AAB)" — file **AAB** nộp Google Play.
+- Keystore release lấy từ biến môi trường `GODOT_ANDROID_KEYSTORE_RELEASE_*` (không lưu mật khẩu trong repo).
+- Lần đầu: **Project → Install Android Build Template**; plugin AdMob tự tải thư viện Android khi mở editor. Editor Settings cần Android SDK (`platforms;android-35`, `build-tools;35.0.0`, `ndk;28.1.13356709`) và JDK 17+. Chi tiết: `docs/ADS.md`.
 - **Trước khi phát hành:** đổi `package/unique_name` (hiện là `com.jellydash.game` – tạm) sang package của bạn, tạo release keystore riêng, và bật Gradle build để xuất **AAB** cho Google Play + tích hợp plugin AdMob (xem `docs/ADS.md`).
 
 ### iOS
@@ -37,7 +41,8 @@ Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một n
 ## Kiến trúc
 
 ```
-project.godot            Autoload: SaveManager, LanguageManager, AudioManager, AdsManager
+project.godot            Autoload: SaveManager, LanguageManager, AudioManager, AdsManager · plugin AdMob
+addons/admob/            Poing Studios godot-admob-plugin v5.1.0 (MIT)
 scenes/
   main/main.tscn         Router Home ↔ Game (fade), nút Back Android
   menus/home.tscn        Màn hình chính

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the JELLY DASH test suite headless. Usage: tools/run_tests.sh [filter]
-# Requires GODOT env var (path to a Godot 4.3 binary) or `godot` on PATH.
+# Requires GODOT env var (path to a Godot 4.5 binary) or `godot` on PATH.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"

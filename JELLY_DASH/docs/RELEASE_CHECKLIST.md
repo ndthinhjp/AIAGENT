@@ -1,4 +1,4 @@
-# JELLY DASH — Release checklist (0.5.0)
+# JELLY DASH — Release checklist (0.6.0)
 
 Ký hiệu: ✅ đã làm & kiểm chứng trong repo · ⬜ còn phải làm (cần máy/tài khoản của chủ sở hữu) · ⚠️ đã làm một phần
 
@@ -7,7 +7,7 @@ Ký hiệu: ✅ đã làm & kiểm chứng trong repo · ⬜ còn phải làm (c
 ## A. Chất lượng & kiểm thử
 | | Mục | Ghi chú |
 |---|---|---|
-| ✅ | Test tự động: 68 test / 2.659 check (headless) + 48 check bố cục UI (Xvfb) | `GODOT=… tools/run_tests.sh` |
+| ✅ | Test tự động trên Godot 4.5.1: 75 test / 2.679 check (headless) + 48 check bố cục UI (Xvfb) | `GODOT=… tools/run_tests.sh` |
 | ✅ | Mọi pattern chướng ngại vượt qua được ở mọi tốc độ | `tools/validate_patterns.gd` |
 | ✅ | Mọi bảng UI vừa màn 1280×720 ở cả vi và en | `tests/integration/test_ui_fit.gd` |
 | ✅ | Ảnh chụp review 16:9, 20:9 (2400×1080), 4:3 (2048×1536), vi + en | `tools/screenshots.gd` |
@@ -27,9 +27,10 @@ Ký hiệu: ✅ đã làm & kiểm chứng trong repo · ⬜ còn phải làm (c
 | ✅ | Không đóng gói tests/tools/docs vào bản build | `exclude_filter` |
 | ⬜ | Đổi `package/unique_name` (`com.jellydash.game` là **tạm**) — không đổi được sau khi đã phát hành | |
 | ⬜ | Tạo **upload keystore thật** và cất giữ an toàn (mất là không cập nhật được app); bật Play App Signing | xem mục "Ký bản release" |
-| ⬜ | Bật Gradle build → xuất **AAB** (Play bắt buộc AAB) + tích hợp plugin AdMob | Cần Android SDK + mạng tải dependency Google Maven; xem `docs/ADS.md` |
+| ✅ | Gradle build + plugin AdMob v5.1.0 → APK release (59 MB) và **AAB** (preset "Android Play (AAB)") build + ký thành công | `docs/ADS.md` |
 | ⬜ | Đặt `target_sdk` theo yêu cầu hiện hành của Google Play (kiểm tra trong Play Console) | |
-| ⬜ | Quyền `com.google.android.gms.permission.AD_ID` (plugin AdMob thêm khi build Gradle) | |
+| ✅ | Quyền `AD_ID`, `INTERNET`, `ACCESS_NETWORK_STATE` + `APPLICATION_ID` trong manifest (kiểm tra bằng aapt2) | |
+| ⬜ | Thay **App ID test** bằng App ID thật: Project Settings → Admob → Android → app_id | |
 
 ### Ký bản release (không đưa mật khẩu vào repo)
 ```bash
@@ -57,7 +58,9 @@ apksigner verify --print-certs export/android/JellyDash-release.apk
 | ✅ | Chỉ dùng **ID test** của Google trong repo; ID thật đọc từ `data/config/ads_production.json` (git-ignore) | test tự kiểm tra |
 | ✅ | Tần suất: interstitial ≤ 1/3 ván, không lúc chơi, không lúc mở app, không ngay sau rewarded | `AdsPolicy` + test |
 | ✅ | Chỉ thưởng khi SDK xác nhận hoàn tất (token, idempotent) | test |
-| ⬜ | Kiểm chứng `AdMobProvider` với plugin thật trên thiết bị (ID test) | `docs/ADS.md` |
+| ✅ | `AdMobProvider` viết theo API thật của plugin, test với mock chính thức của plugin (7 test) | `tests/unit/test_admob_provider.gd` |
+| ⬜ | Chạy trên điện thoại thật với quảng cáo test: thưởng / đóng sớm / mất mạng / tần suất | |
+| ⬜ | Thêm `data/config/ads_production.json` (2 Ad unit ID thật) trước khi build bản nộp store — thiếu file này bản release hiện quảng cáo **test** | |
 | ⬜ | Nối UMP consent thật; thử ở chế độ EEA debug geography | |
 | ⬜ | Tạo app + ad unit trên AdMob, khai báo `app-ads.txt` trên website nhà phát hành | |
 

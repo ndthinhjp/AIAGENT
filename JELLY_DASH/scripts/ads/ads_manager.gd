@@ -54,6 +54,8 @@ func _setup_provider(kind: String) -> void:
 	provider.closed.connect(_on_closed)
 	provider.show_failed.connect(_on_show_failed)
 	provider.initialize(_units(), false)
+	if not OS.is_debug_build() and using_test_ids and provider.is_available():
+		push_warning("AdsManager: release build is showing Google TEST ads (no %s). Add it before store submission." % PRODUCTION_PATH)
 	consent = String(SaveManager.data.get("ads_consent", "unknown"))
 	provider.request_consent(_on_consent)
 

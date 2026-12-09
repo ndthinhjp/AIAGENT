@@ -1,6 +1,16 @@
-# JELLY DASH – Test Report (0.5.0)
+# JELLY DASH – Test Report (0.6.0)
 
-Ngày: 2026-12-09 · Engine: Godot 4.3-stable · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
+Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
+
+## 0a. 0.6.0 — Godot 4.5.1 + AdMob
+
+| Hạng mục | Kết quả |
+|---|---|
+| Nâng Godot 4.3 → 4.5.1 | Toàn bộ test cũ chạy đạt không cần sửa code; ảnh chụp các màn hình không đổi |
+| Test tự động | **75 test / 2.679 check, 0 lỗi** (+7 test AdMob) · bố cục UI (Xvfb): 48 check, 0 lỗi |
+| `AdMobProvider` với mock chính thức của plugin | tải / hiện / đóng; thưởng đúng 1 lần đúng token; thưởng đến sau "đã đóng" (≤ 0,5 s) vẫn được tính; đóng sớm và thưởng lạc không trả; lỗi hiển thị không trả; interstitial; luồng đầy đủ qua `AdsManager` |
+| Build Gradle | APK debug, APK release (59 MB), **AAB** (59 MB) — ký và verify OK; manifest có App ID AdMob, plugin `PoingGodotAdMob*`, quyền INTERNET/ACCESS_NETWORK_STATE/AD_ID, minSdk 24, targetSdk 35 |
+| Chưa kiểm thử | Chạy trên điện thoại thật (không có thiết bị/emulator — máy build không có KVM); form consent UMP thật |
 
 ## 0. Tóm tắt 0.5.0 (Phase 1–5)
 

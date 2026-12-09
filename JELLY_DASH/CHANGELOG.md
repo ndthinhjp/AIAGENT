@@ -6,8 +6,8 @@
 
 ### Added
 - **2 seasonal worlds (7 in total)**, open only during their event and sharing the existing gameplay, physics and hitboxes (only the look changes):
-  - **Merry Christmas** (`merry_christmas`): snowy mountains, ice castle, gingerbread-style houses with warm windows, decorated pines, blinking string lights, soft snowfall, night sky with twinkling stars.
-  - **Tết Nguyên Đán / Vietnamese Lunar New Year** (`tet`): Vietnamese village with tiled roofs, bamboo, a gate with "Chúc Mừng Năm Mới", real Vietnamese câu đối ("An Khang Thịnh Vượng", "Vạn Sự Như Ý"), mai and đào trees, kumquat trees with lì xì, bánh chưng, bánh tét, mâm ngũ quả, swaying red lanterns, swallows, falling petals and sky fireworks at milestones.
+  - **Merry Christmas** (`merry_christmas`): snowy mountains, ice castle, gingerbread-style houses with warm windows, decorated pines, blinking string lights, snowfall in two depths (small far flakes + large soft near flakes, round so they are never confused with the collectible snowflake; always behind Jelly and hazards), night sky with twinkling stars.
+  - **Tết Nguyên Đán / Vietnamese Lunar New Year** (`tet`): Vietnamese village with tiled roofs, bamboo, the national flag (cờ đỏ sao vàng: 2:3 red field, centred five-pointed yellow star with one point up, star radius 1/5 of the length) waving on every house ridge and on both village-gate pillars, a gate with "Chúc Mừng Năm Mới", real Vietnamese câu đối ("An Khang Thịnh Vượng", "Vạn Sự Như Ý"), mai and đào trees, kumquat trees with lì xì, bánh chưng, bánh tét, mâm ngũ quả, swaying red lanterns, swallows, falling petals and sky fireworks at milestones.
 - **Seasonal obstacle looks** drawn over the unchanged hitboxes: ice spikes, frost vent, snowball, gift box / snowman, candy-cane barrier, ice platform, falling icicle, icicle ledge (Christmas); mai/đào flower pots, watermelon, Tết gift tower, bamboo basket wall, lucky-envelope platform, lantern lowered on a rope, Spring Gate "Mừng Xuân" (Tết).
 - **Event collectibles** replace 40% of coins in a seasonal world (configurable): snowflake, star, candy cane, golden bell / lucky envelope, golden coin, mai blossom, đào blossom, spring star — each with its own sound and burst.
 - **SeasonalEventManager** (autoload `SeasonalEvents`) + `EventCalendar`, all data-driven from `data/events/events.json`: global and per-event switches, `free_play` for testing, yearly windows (crossing New Year supported) and dated ranges per year (Tết 2026–2030), item share, missions and rewards. Missions reset every season; **owned rewards are kept forever** (a duplicate skin pays coins); finished-but-unclaimed missions are auto-claimed on a new season.
@@ -18,7 +18,7 @@
 - ~55 new translation keys (vi/en).
 
 ### Performance
-- Live seasonal effects (lights, stars, lanterns, swallows, fireworks) are sent as **one triangle array per frame** (`DrawKit.batch_begin/batch_end`): Christmas ~660 → ~270 draw calls, Tết ~750 → ~340–480 (varies with obstacles on screen), versus ~220 in the original worlds.
+- Live seasonal effects (lights, stars, flags, lanterns, swallows, fireworks) are sent as **one triangle array per frame** (`DrawKit.batch_begin/batch_end`): Christmas ~660 → ~280 draw calls, Tết ~750 → ~360–480 (varies with obstacles on screen), versus ~220 in the original worlds.
 
 ### Tests
 - `tests/unit/test_seasonal_events.gd` (10 tests): calendar, switches, missions/rewards, new season keeps rewards, auto-claim, clock rollback, save sanitising, item share, world completeness, game integration.

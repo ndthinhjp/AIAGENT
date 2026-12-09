@@ -13,7 +13,7 @@ Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở v�
 | Save | sanitize dữ liệu sự kiện/cosmetic/clock hỏng; thế giới mùa không lọt vào danh sách mở khóa vĩnh viễn |
 | Hitbox | vật cản theo mùa vẽ phủ đúng hitbox của `ObstacleCatalog` (kiểm bằng hình học + ảnh gallery); hitbox và pattern không đổi nên validator 30 pattern vẫn áp dụng |
 | Ảnh review (vi + en) | gameplay 2 map, gallery vật cản + vật phẩm, 8 skin, chọn thế giới (7 thẻ), bảng Sự kiện, Shop nhóm Lễ hội, trang trí Home |
-| Render (Xvfb + llvmpipe) | Giáng Sinh ~270, Tết ~340–480 draw call/khung (5 map gốc ~220). Hiệu ứng động gom 1 draw call |
+| Render (Xvfb + llvmpipe) | Giáng Sinh ~280 (gồm tuyết 2 lớp), Tết ~360–480 (gồm cờ bay) draw call/khung (5 map gốc ~220). Hiệu ứng động gom 1 draw call |
 | Chưa kiểm thử | máy thật (FPS, âm thanh, cảm ứng); vật cản "Xe Hội Xuân" chưa làm |
 
 Lỗi phát hiện & sửa trong 0.7.0: shop nhóm Lễ hội tràn màn hình tiếng Việt; câu đối bị cắt chữ; cổ áo dài che miệng Jelly; ảnh panel chụp khi đang mờ dần; nhãn "Sự kiện mùa" hiện key thô và tên thế giới dài tràn thẻ (đã thêm test chặn); hiệu ứng mùa tốn ~400 draw call (đã gom batch).

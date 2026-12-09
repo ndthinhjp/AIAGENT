@@ -422,7 +422,26 @@ static func tet_mid_layout(pw: ParallaxWorld) -> Dictionary:
 		for k in n:
 			var u := (k + 0.5) / n
 			lanterns.append({"p": a.lerp(b, u) + Vector2(0, sin(u * PI) * 16.0), "a": a, "b": b, "i": lanterns.size()})
-	var out := {"items": items, "lanterns": lanterns, "base": base}
+	# Vietnamese national flags: one on every house ridge (pole at the right end
+	# of the ridge) and one on each village-gate pillar. Only the poles are baked;
+	# the cloth waves in the FX overlay (SeasonalFx.vn_flag).
+	var flags := []
+	for it in items:
+		if it.t == "house":
+			# Same random sequence as _tet_house(): wall colour, height, roof height.
+			var hr := RandomNumberGenerator.new()
+			hr.seed = int(it.seed)
+			hr.randi()
+			var h := hr.randf_range(96, 124)
+			var rh := hr.randf_range(38, 50)
+			var px := float(it.x) + float(it.w) * 0.5 - 26.0
+			var foot_y := base - h - rh - 2.0
+			flags.append({"base": Vector2(px, foot_y), "p": Vector2(px, foot_y - 60.0), "len": 40.0, "i": flags.size()})
+		elif it.t == "gate":
+			for side: float in [-1.0, 1.0]:
+				var px := float(it.x) + side * 75.0
+				flags.append({"base": Vector2(px, base - 190.0), "p": Vector2(px, base - 244.0), "len": 46.0, "i": flags.size()})
+	var out := {"items": items, "lanterns": lanterns, "flags": flags, "base": base}
 	_cache[key] = out
 	return out
 
@@ -443,6 +462,13 @@ static func tet_mid(pw: ParallaxWorld, ci: CanvasItem, ox: float) -> void:
 			"mai": blossom_tree(ci, foot, 1.0, r, "mai", haze(pw, Color("#4a2f22"), 0.15))
 			"dao": blossom_tree(ci, foot, 1.0, r, "dao", haze(pw, Color("#4a2f22"), 0.15))
 			"stall": _flower_stall(pw, ci, foot, r)
+	# Flag poles (the flags themselves wave in SeasonalFx).
+	for f in lay.flags:
+		var b: Vector2 = f.base + Vector2(ox, 0)
+		var t: Vector2 = f.p + Vector2(ox, 0)
+		ci.draw_line(b, t + Vector2(0, -3), Color("#5b5f6b"), 3.0, true)
+		ci.draw_line(b + Vector2(-1, 0), t + Vector2(-1, -3), Color("#9aa0ad"), 1.0, true)
+		DrawKit.circle(ci, t + Vector2(0, -5), 3.5, Color("#e9b23a"), 12)
 	var wire := Color("#5a3a28", 0.8)
 	var last := Vector2.INF
 	for ln in lay.lanterns:

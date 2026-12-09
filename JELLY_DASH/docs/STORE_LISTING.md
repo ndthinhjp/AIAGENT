@@ -38,7 +38,7 @@ Jelly, cục thạch nhỏ dễ thương, đang chạy qua một thế giới k�
 Jelly Land, Candy City, Magic Forest, Sweet Desert và Ice Kingdom — mỗi nơi có cảnh vật, màu sắc, hiệu ứng và nhạc nền riêng. Chạy càng xa, càng mở được nhiều thế giới.
 
 2 THẾ GIỚI SỰ KIỆN MÙA
-Giáng Sinh Vui Vẻ (tháng 12) và Tết Nguyên Đán — làng quê Việt với mai, đào, câu đối, bánh chưng, đèn lồng và pháo hoa. Mở theo mùa mỗi năm, có nhiệm vụ riêng và skin sự kiện (áo dài, khăn đóng, ông già Noel…). Phần thưởng đã nhận giữ mãi mãi.
+Giáng Sinh Vui Vẻ (tháng 12) và Tết Nguyên Đán — làng quê Việt với cờ đỏ sao vàng, mai, đào, câu đối, bánh chưng, đèn lồng và pháo hoa. Mở theo mùa mỗi năm, có nhiệm vụ riêng và skin sự kiện (áo dài, khăn đóng, ông già Noel…). Phần thưởng đã nhận giữ mãi mãi.
 
 8 LOẠI CHƯỚNG NGẠI
 Gai kẹo, bánh xe kẹo xoay, cột kẹo, chướng ngại trên trần, tường di động, bệ bay, khối kẹo rơi và bẫy gai theo nhịp. Mọi đoạn đường đều được kiểm chứng là có thể vượt qua — thua là do bạn, không phải do may rủi!
@@ -85,7 +85,7 @@ Easy to start, hard to put down!
 Jelly Land, Candy City, Magic Forest, Sweet Desert and Ice Kingdom — each with its own scenery, colours, effects and music. Go further to unlock more worlds.
 
 2 SEASONAL EVENT WORLDS
-Merry Christmas (December) and Vietnamese Lunar New Year (Tết) — a Vietnamese village with apricot and peach blossoms, couplets, bánh chưng, lanterns and fireworks. They return every year with their own missions and event skins (áo dài, khăn đóng, Santa…). Rewards you earn are yours to keep.
+Merry Christmas (December) and Vietnamese Lunar New Year (Tết) — a Vietnamese village with red flags with a yellow star, apricot and peach blossoms, couplets, bánh chưng, lanterns and fireworks. They return every year with their own missions and event skins (áo dài, khăn đóng, Santa…). Rewards you earn are yours to keep.
 
 8 OBSTACLE TYPES
 Candy spikes, spinning candy wheels, candy pillars, ceiling hazards, moving walls, floating platforms, falling candy blocks and rhythm spikes. Every stretch of track is verified to be passable — when you fall, it's skill, not luck!

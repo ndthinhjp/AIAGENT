@@ -3,13 +3,15 @@ extends Node2D
 ## Live (non-baked) touches for the seasonal worlds, drawn above the baked
 ## scenery and BEHIND obstacles / Jelly (it is a child of ParallaxWorld):
 ##   Christmas: blinking string lights, twinkling stars.
-##   Tết: swaying lanterns, swallows crossing the sky, sky fireworks
+##   Tết: waving national flags, swaying lanterns, swallows crossing the sky, sky fireworks
 ##        (celebrate(), at milestones; upper sky only, never over the track).
 ## Only a few dozen primitives per frame.
 
 const LIGHT_FACTOR := 0.7     # near layer (string lights)
 const LANTERN_FACTOR := 0.38  # mid layer (lantern strings)
 const FIREWORK_LIFE := 1.6
+const VN_RED := Color("#da251d")     # flag of Viet Nam
+const VN_YELLOW := Color("#ffff00")
 
 var pw: ParallaxWorld
 var art := ""
@@ -65,6 +67,7 @@ func _draw() -> void:
 			_draw_lights()
 		"tet":
 			_draw_swallows()
+			_draw_flags()
 			_draw_lanterns()
 			_draw_fireworks()
 	DrawKit.batch_end(self)
@@ -108,6 +111,39 @@ func _draw_lanterns() -> void:
 		var sway := sin(_t * 1.7 + float(ln.i) * 0.9) * 0.16
 		for sx in _repeat_x(p.x, LANTERN_FACTOR):
 			lantern(self, Vector2(sx, p.y), 1.0, sway)
+
+
+func _draw_flags() -> void:
+	var lay := SeasonalScenery.tet_mid_layout(pw)
+	for f in lay.flags:
+		var p: Vector2 = f.p
+		for sx in _repeat_x(p.x, LANTERN_FACTOR):
+			vn_flag(self, Vector2(sx, p.y), float(f.len), _t, float(f.i) * 1.3)
+
+
+## Cờ đỏ sao vàng (flag of Viet Nam) flying from a pole top at `anchor`:
+## width = 2/3 of the length, red field, one yellow five-pointed star in the
+## centre with one point straight up; the star's circumscribed radius is 1/5
+## of the length. The cloth flies to the left (with the wind) and ripples
+## more towards its free end.
+static func vn_flag(ci: CanvasItem, anchor: Vector2, length: float, t: float, phase: float) -> void:
+	var h := length * 2.0 / 3.0
+	var cols := 8
+	# Map flag-local (x along the length from the pole, y down) to the screen.
+	var at := func(x: float, y: float) -> Vector2:
+		var u := x / length
+		return anchor + Vector2(-x, y + sin(t * 5.0 + phase - u * 4.0) * 2.6 * u)
+	for c in cols:
+		var x0 := length * c / cols
+		var x1 := length * (c + 1) / cols
+		var shade := cos(t * 5.0 + phase - (x0 / length) * 4.0) * (x0 / length)
+		var col := VN_RED.lightened(0.12 * shade) if shade > 0.0 else VN_RED.darkened(-0.14 * shade)
+		DrawKit.fill_flat(ci, PackedVector2Array([at.call(x0, 0.0), at.call(x1, 0.0), at.call(x1, h), at.call(x0, h)]), col)
+	var star := DrawKit.star_points(Vector2(length * 0.5, h * 0.5), length / 5.0, length / 5.0 * 0.381966, 5)
+	var pts := PackedVector2Array()
+	for q in star:
+		pts.append(at.call(q.x, q.y))
+	DrawKit.fill_flat(ci, pts, VN_YELLOW)
 
 
 ## Vietnamese red silk lantern (đèn lồng) hanging from `anchor`, swinging by `angle`.

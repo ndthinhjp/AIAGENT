@@ -103,7 +103,7 @@ Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung g
 | | **Giáng Sinh Vui Vẻ** (`merry_christmas`) | **Tết Nguyên Đán** (`tet`) |
 |---|---|---|
 | Thời gian (mặc định) | 01/12 – 06/01 hằng năm | quanh Tết âm lịch: bảng ngày dương lịch cho 2026–2030, ngoài bảng dùng khung 20/01 – 25/02 |
-| Nền | núi tuyết, lâu đài băng, nhà gỗ đèn ấm, thông trang trí, hàng rào đèn nháy, tuyết rơi | làng quê mái ngói, cổng "Chúc Mừng Năm Mới", câu đối, mai, đào, quất, bánh chưng, bánh tét, mâm ngũ quả, đèn lồng, chim én, cánh hoa rơi |
+| Nền | núi tuyết, lâu đài băng, nhà gỗ đèn ấm, thông trang trí, hàng rào đèn nháy, tuyết rơi 2 lớp (xa/gần) | làng quê mái ngói, cờ đỏ sao vàng bay trên nóc nhà và cổng làng, cổng "Chúc Mừng Năm Mới", câu đối, mai, đào, quất, bánh chưng, bánh tét, mâm ngũ quả, đèn lồng, chim én, cánh hoa rơi |
 | Vật cản (cùng hitbox) | gai băng, quả cầu tuyết, hộp quà / người tuyết, rào kẹo gậy, bệ băng, nhũ băng rơi, gờ băng | chậu mai/đào, dưa hấu, tháp quà Tết, giỏ tre, bệ bao lì xì, đèn lồng thả dây, Cổng Xuân |
 | Vật phẩm thay một phần xu | bông tuyết, ngôi sao, kẹo gậy, chuông vàng | bao lì xì, đồng xu vàng, hoa mai, hoa đào, ngôi sao xuân |
 | Phần thưởng | 3 skin, trail, trang trí Home, xu | 5 skin (áo dài đỏ/vàng, khăn đóng, hoa mai, hoa đào), trail, trang trí Home |
@@ -111,7 +111,7 @@ Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung g
 - **Cấu hình**: `data/events/events.json` — `events_enabled` (tắt toàn bộ), `enabled` từng sự kiện, `free_play` (mở mọi lúc, để test), khung ngày, tỉ lệ vật phẩm `event_item_share`, nhiệm vụ, phần thưởng. Không cần sửa code để đổi ngày hay thêm năm.
 - **Lặp lại hằng năm**: tiến độ nhiệm vụ tính theo mùa (năm); sang mùa mới nhiệm vụ làm lại, phần thưởng đã nhận **giữ vĩnh viễn** (nhận lại skin đã có → đổi thành xu). Nhiệm vụ xong mà chưa bấm nhận được tự trao khi sang mùa mới.
 - **Đồng hồ offline**: lưu thời điểm lần cuối mở game; nếu đồng hồ máy bị lùi quá 36 giờ, sự kiện chỉ được coi là mở khi nó cũng mở tại thời điểm đã lưu. Đây là kiểm tra hợp lý cơ bản, **không phải chống gian lận tuyệt đối** (không phát hiện được việc chỉnh đồng hồ tiến lên khi offline).
-- Hiệu ứng (đèn, pháo hoa, chim én, tuyết) chỉ ở bầu trời/nền phía sau, không che đường chạy. Pháo hoa Tết chỉ ở nửa trên màn hình.
+- Hiệu ứng (đèn, cờ bay, pháo hoa, chim én, tuyết) chỉ ở bầu trời/nền phía sau, không che đường chạy. Pháo hoa Tết chỉ ở nửa trên màn hình.
 - Chữ trong map Tết là tiếng Việt thật ("Chúc Mừng Năm Mới", "An Khang Thịnh Vượng", "Vạn Sự Như Ý", "Mừng Xuân"), không dùng chữ giả hay hoạ tiết Trung Quốc. Nhạc Tết dùng thang ngũ cung, nhạc Giáng Sinh có chuông — đều tổng hợp bằng code.
 
 ## Lộ trình

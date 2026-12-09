@@ -16,6 +16,7 @@ var _scroll := 0.0
 var _layers: Array = []   # [{node, factor, vp, drawer, band, sprites}]
 var _sky: Node2D          # the sky layer's drawer (kept for compatibility)
 var _ambient: CPUParticles2D
+var _ambient_near: CPUParticles2D   # second, larger snow layer (Christmas only)
 var bake_scale := 1.0
 var fx: SeasonalFx
 
@@ -34,6 +35,9 @@ func _ready() -> void:
 	_ambient = CPUParticles2D.new()
 	_ambient.texture = DrawKit.soft_circle_texture()
 	add_child(_ambient)
+	_ambient_near = CPUParticles2D.new()
+	_ambient_near.texture = DrawKit.soft_circle_texture()
+	add_child(_ambient_near)
 	_setup_ambient()
 
 
@@ -130,17 +134,19 @@ func _setup_ambient() -> void:
 			g.add_point(0.15, Color(1, 1, 1, 0.95))
 			g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
 		"snow_soft":
-			# Light, small, slow flakes: atmosphere only, never hiding Jelly or hazards.
-			p.amount = 30
+			# Steady snowfall in two depths (this small far layer + _ambient_near).
+			# Both are children of the backdrop, so they always stay BEHIND Jelly
+			# and hazards; flakes are round, unlike the collectible snowflake icon.
+			p.amount = 110
 			p.direction = Vector2(-0.35, 1)
 			p.spread = 18.0
-			p.initial_velocity_min = 28.0
-			p.initial_velocity_max = 60.0
-			p.scale_amount_min = 0.07
-			p.scale_amount_max = 0.16
+			p.initial_velocity_min = 30.0
+			p.initial_velocity_max = 65.0
+			p.scale_amount_min = 0.18
+			p.scale_amount_max = 0.34
 			g.set_color(0, Color(1, 1, 1, 0.0))
-			g.add_point(0.15, Color(1, 1, 1, 0.75))
-			g.add_point(0.8, Color(1, 1, 1, 0.6))
+			g.add_point(0.12, Color(1, 1, 1, 0.95))
+			g.add_point(0.85, Color(1, 1, 1, 0.85))
 			g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
 		"petals_tet":
 			# Mai (yellow) and đào (pink) petals drifting; each petal gets one of the two colours.
@@ -164,6 +170,41 @@ func _setup_ambient() -> void:
 			g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
 	p.color_ramp = g
 	p.emitting = true
+	_setup_near_snow(String(palette.get("ambient", "")) == "snow_soft")
+
+
+## Big, soft, slowly tumbling flakes drifting with the wind (depth layer).
+func _setup_near_snow(on: bool) -> void:
+	var q := _ambient_near
+	if q == null:
+		return
+	q.emitting = false
+	q.visible = on
+	if not on:
+		return
+	q.local_coords = false
+	q.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	q.position = _ambient.position
+	q.emission_rect_extents = _ambient.emission_rect_extents
+	q.amount = 28
+	q.lifetime = 7.0
+	q.preprocess = 7.0
+	q.direction = Vector2(-0.5, 1)
+	q.spread = 22.0
+	q.gravity = Vector2(-6, 8)
+	q.initial_velocity_min = 22.0
+	q.initial_velocity_max = 42.0
+	q.scale_amount_min = 0.5
+	q.scale_amount_max = 0.8
+	q.tangential_accel_min = -6.0
+	q.tangential_accel_max = 6.0
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.0))
+	g.add_point(0.15, Color(1, 1, 1, 0.85))
+	g.add_point(0.8, Color(0.94, 0.96, 1.0, 0.7))
+	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	q.color_ramp = g
+	q.emitting = true
 
 
 ## A layer = an off-screen SubViewport holding a drawer (renders one seamless
@@ -191,6 +232,9 @@ func set_view(size: Vector2, ground: float) -> void:
 	if _ambient:
 		_ambient.position = Vector2(view_size.x * 0.5, ground_y * 0.5)
 		_ambient.emission_rect_extents = Vector2(view_size.x * 0.6, ground_y * 0.5)
+	if _ambient_near:
+		_ambient_near.position = Vector2(view_size.x * 0.5, ground_y * 0.5)
+		_ambient_near.emission_rect_extents = Vector2(view_size.x * 0.6, ground_y * 0.5)
 	_bake()
 	scroll(0.0)
 

@@ -192,6 +192,8 @@
 		"GREET_TET_1": {"vi": "An Khang Thịnh Vượng!", "en": "Peace and prosperity!"},
 		"GREET_TET_2": {"vi": "Vạn Sự Như Ý!", "en": "May all go well!"},
 		"GREET_TET_3": {"vi": "Chúc Mừng Năm Mới!", "en": "Happy New Year!"},
-		"GREET_TET_4": {"vi": "Phát Tài Phát Lộc!", "en": "Wealth and luck!"}
+		"GREET_TET_4": {"vi": "Phát Tài Phát Lộc!", "en": "Wealth and luck!"},
+		"DIAG_TRAIL_TITLE": {"vi": "Lần chơi trước bị đóng đột ngột. Hãy chụp màn hình này gửi nhà phát triển.", "en": "The last session closed unexpectedly. Please screenshot this for the developer."},
+		"DIAG_TRAIL_CLOSE": {"vi": "Đóng", "en": "Close"}
 	}
 }

@@ -11,10 +11,6 @@ var _sfx := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
-var _music_task := -1
-var _music_stream: AudioStreamWAV
-var _music_params: Dictionary = {}
-var _music_building := ""
 var _music_wanted := "jelly_land"
 var _music_cache := {}
 var _sfx_bus := 0
@@ -41,34 +37,31 @@ func _ready() -> void:
 
 
 ## Each world has its own loop (tempo, key, mode, lead sound from worlds.json).
-## Loops are synthesised off the main thread on first use, then cached.
+## The loops are synthesised by this script ahead of time (tools/render_music.gd)
+## into res://assets/audio/music/<world>.wav, so switching worlds only loads a
+## file: no worker thread and no CPU spike on the phone. A world without a
+## rendered file falls back to synthesising its loop here, on the main thread.
+const MUSIC_DIR := "res://assets/audio/music/"
+
+
 func play_world_music(world_id: String) -> void:
 	_music_wanted = world_id
-	if _music_cache.has(world_id):
-		if _music.stream != _music_cache[world_id]:
-			_music.stream = _music_cache[world_id]
-			_music.play()
-		return
-	if _music_task < 0:
-		_music_building = world_id
-		_music_params = WorldData.get_world(world_id).get("music", {})
-		_music_task = WorkerThreadPool.add_task(_build_music)
-	set_process(true)
+	var stream: AudioStream = _music_cache.get(world_id)
+	if stream == null:
+		stream = _load_music(world_id)
+		_music_cache[world_id] = stream
+	CrashTrail.mark("music " + world_id)
+	if _music.stream != stream:
+		_music.stream = stream
+		_music.play()
 
 
-func _process(_delta: float) -> void:
-	if _music_task >= 0 and WorkerThreadPool.is_task_completed(_music_task):
-		WorkerThreadPool.wait_for_task_completion(_music_task)
-		_music_task = -1
-		_music_cache[_music_building] = _music_stream
-		play_world_music(_music_wanted)
-	if _music_task < 0:
-		set_process(false)
-
-
-func _exit_tree() -> void:
-	if _music_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_music_task)
+func _load_music(world_id: String) -> AudioStream:
+	var path := MUSIC_DIR + world_id + ".wav"
+	if ResourceLoader.exists(path):
+		return load(path)
+	push_warning("AudioManager: no pre-rendered music for %s, synthesising it now" % world_id)
+	return render_music(WorldData.get_world(world_id).get("music", {}))
 
 
 func _ensure_bus(bus_name: String, volume_db: float) -> int:
@@ -98,6 +91,8 @@ func play(sfx_name: String, pitch_jitter: float = 0.0, volume_db: float = 0.0) -
 		return
 	var p := _players[_next]
 	_next = (_next + 1) % VOICES
+	if CrashTrail.enabled:
+		CrashTrail.mark("sfx " + sfx_name)
 	p.stream = _sfx[sfx_name]
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.volume_db = volume_db
@@ -106,6 +101,7 @@ func play(sfx_name: String, pitch_jitter: float = 0.0, volume_db: float = 0.0) -
 
 func vibrate(ms: int) -> void:
 	if SaveManager.get_setting("vibration"):
+		CrashTrail.mark("vibrate %d" % ms)
 		Input.vibrate_handheld(ms)
 
 
@@ -239,12 +235,12 @@ static func _degree_hz(root: float, steps: Array, deg: int) -> float:
 
 
 ## 8-bar loop: soft bass, plucked chords and a melody walking the scale.
-## Runs on a worker thread; parameters come from the world's "music" entry.
-func _build_music() -> void:
-	var bpm := float(_music_params.get("tempo", 112.0))
-	var root := float(_music_params.get("root", 261.6))
-	var mode := String(_music_params.get("mode", "major"))
-	var lead := String(_music_params.get("lead", "triangle"))
+## `params` is the world's "music" entry in worlds.json.
+func render_music(params: Dictionary) -> AudioStreamWAV:
+	var bpm := float(params.get("tempo", 112.0))
+	var root := float(params.get("root", 261.6))
+	var mode := String(params.get("mode", "major"))
+	var lead := String(params.get("lead", "triangle"))
 	var steps: Array = MODES.get(mode, MODES.major)
 	var prog: Array = PROGRESSIONS.get(mode, PROGRESSIONS.major)
 	var beat := 60.0 / bpm
@@ -272,7 +268,7 @@ func _build_music() -> void:
 				_add_note(buf, bar_start + int(e * beat * 0.5 * MIX_RATE), _degree_hz(root * 2.0, steps, m), beat * 0.42, 0.06 if lead == "square_soft" else 0.07, lead)
 	# Seasonal colour: soft sleigh-bell shaker (Christmas) or a light festival
 	# drum with woodblock ticks (Tết). Original patterns, not existing songs.
-	match String(_music_params.get("style", "")):
+	match String(params.get("style", "")):
 		"christmas":
 			for e in bars * 8:
 				var st := int(e * beat * 0.5 * MIX_RATE)
@@ -285,7 +281,7 @@ func _build_music() -> void:
 				if b % 2 == 0:
 					_add_sweep(buf, st, 0.22, 110.0, 55.0, 0.16)
 				_add_note(buf, st + int(beat * 0.5 * MIX_RATE), 1760.0, 0.05, 0.03, "sine")
-	_music_stream = _to_wav(buf, true)
+	return _to_wav(buf, true)
 
 
 func _add_noise(buf: PackedFloat32Array, start: int, dur: float, vol: float) -> void:

@@ -238,6 +238,7 @@ func _draw_seasonal_mini(ci: Control, w: Dictionary, unlocked: bool) -> void:
 
 
 func _choose(id: String) -> void:
+	CrashTrail.mark("choose world " + id)
 	if not SaveManager.is_world_unlocked(id):
 		AudioManager.play("error")
 		return

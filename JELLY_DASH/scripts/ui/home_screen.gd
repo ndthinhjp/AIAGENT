@@ -153,6 +153,8 @@ func _ready() -> void:
 	SaveManager.data_changed.connect(_refresh_stats)
 	_refresh_stats()
 	_layout()
+	if not CrashTrail.previous.is_empty():
+		_show_crash_trail.call_deferred()
 	AudioManager.apply_settings()
 
 
@@ -212,12 +214,14 @@ func _dot(host: Control) -> Control:
 ## Applies the selected world + skin to the backdrop, Jelly and world button.
 func _apply_selection() -> void:
 	var w := SaveManager.get_playable_world()
+	CrashTrail.mark("home apply " + w)
 	_bg.set_world(w)
 	_jelly.apply_skin(SaveManager.get_selected_skin())
 	_decor.set_decor(SeasonalEvents.equipped("home_decor"))
 	_world_btn.set_label_key(WorldData.world_name(w))
 	AudioManager.play_world_music(w)
 	_refresh_stats()
+	CrashTrail.mark("home apply done")
 
 
 func _on_event_reward(got: Dictionary) -> void:
@@ -295,3 +299,31 @@ func handle_back() -> bool:
 			p.close()
 			return true
 	return false
+
+
+## Diagnostic builds only: the last steps of a session that ended abruptly,
+## shown once so a tester can screenshot them (see CrashTrail).
+func _show_crash_trail() -> void:
+	var lines := CrashTrail.previous
+	CrashTrail.previous = PackedStringArray()
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var dim := UiKit.scrim()
+	layer.add_child(dim)
+	var card := UiKit.card(900)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	layer.add_child(card)
+	var v := UiKit.vbox(DesignTokens.SPACE_XS)
+	card.add_child(v)
+	var title := UiKit.label("DIAG_TRAIL_TITLE", "BodyLabel")
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(title)
+	var log := UiKit.label("\n".join(lines), "CaptionLabel", HORIZONTAL_ALIGNMENT_LEFT, false)
+	log.add_theme_font_size_override("font_size", 15)
+	v.add_child(log)
+	var ok := CandyButton.make("DIAG_TRAIL_CLOSE", "primary", "", DesignTokens.BUTTON_H_MEDIUM, 260)
+	ok.tapped.connect(layer.queue_free)
+	v.add_child(ok)
+	await get_tree().process_frame
+	card.position = (get_viewport_rect().size - card.size) * 0.5

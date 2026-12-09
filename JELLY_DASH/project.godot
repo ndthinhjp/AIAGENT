@@ -27,6 +27,7 @@ config/icon="res://assets/logos/app_icon.svg"
 
 [autoload]
 
+CrashTrail="*res://scripts/core/crash_trail.gd"
 SaveManager="*res://scripts/save/save_manager.gd"
 SeasonalEvents="*res://scripts/events/seasonal_event_manager.gd"
 LanguageManager="*res://scripts/localization/language_manager.gd"

@@ -163,6 +163,7 @@ func reset_run() -> void:
 
 
 func start_run() -> void:
+	CrashTrail.mark("run start " + world_id)
 	state = State.RUNNING
 	start_hint.visible = false
 	hud.set_pause_visible(true)
@@ -234,6 +235,8 @@ func _physics_process(delta: float) -> void:
 						player.press()
 					else:
 						player.release()
+			if CrashTrail.enabled and int(elapsed + delta) != int(elapsed):
+				CrashTrail.mark("running %ds" % int(elapsed + delta))
 			elapsed += delta
 			if _invuln > 0.0:
 				_invuln = maxf(_invuln - delta, 0.0)
@@ -338,6 +341,7 @@ func _report_event_run() -> void:
 func _on_hazard_hit(_area: Area2D) -> void:
 	if state != State.RUNNING or _invuln > 0.0:
 		return
+	CrashTrail.mark("hit")
 	state = State.DYING
 	hud.set_pause_visible(false)
 	tutorial.visible = false
@@ -368,6 +372,7 @@ func _finish_run() -> void:
 	AudioManager.play("new_best" if is_best else "game_over")
 	if is_best:
 		effects.burst("confetti", Vector2(get_viewport_rect().size.x * 0.5, get_viewport_rect().size.y * 0.3))
+	CrashTrail.mark("game over")
 	game_over.show_results(score, SaveManager.get_best_score(), coins, distance_m(), is_best)
 	var notice := ""
 	if not SaveManager.last_unlocked_worlds.is_empty():
@@ -436,6 +441,7 @@ func _on_double_pressed() -> void:
 
 ## World look, hazard theme, obstacle set and music.
 func _apply_world(id: String) -> void:
+	CrashTrail.mark("game world " + id)
 	world_id = id if WorldData.has(id) else "jelly_land"
 	background.set_world(world_id)
 	Obstacle.theme = WorldData.get_world(world_id).get("hazard", {})

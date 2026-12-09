@@ -134,6 +134,8 @@ func advance(delta: float, speed: float, elapsed: float) -> void:
 func _spawn_next(speed: float, elapsed: float) -> void:
 	var tier := 0 if tutorial_mode else difficulty.tier_at(elapsed)
 	var pattern := library.pick(tier, rng, allowed_dynamic)
+	if CrashTrail.enabled:
+		CrashTrail.mark("pattern %s (%d items)" % [String(pattern.get("id", "?")), pattern.items.size()])
 	var origin := view_width + 140.0 + _distance_to_next
 	# Moving hazards are placed so that they are exactly where the validator
 	# assumed when Jelly reaches the pattern start.

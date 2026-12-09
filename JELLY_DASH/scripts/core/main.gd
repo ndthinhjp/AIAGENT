@@ -50,9 +50,11 @@ func _transition(scene: PackedScene) -> void:
 	if _busy:
 		return
 	_busy = true
+	CrashTrail.mark("transition -> %s" % scene.resource_path.get_file())
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _fade_to(1.0, 0.18)
 	_swap(scene)
+	CrashTrail.mark("scene ready")
 	await _fade_to(0.0, 0.25)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false

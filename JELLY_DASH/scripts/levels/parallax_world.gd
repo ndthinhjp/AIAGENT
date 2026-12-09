@@ -244,6 +244,7 @@ func _bake() -> void:
 	if is_inside_tree():
 		bake_scale = clampf(get_viewport().get_final_transform().get_scale().x, 1.0, 2.0)
 	var s := bake_scale
+	CrashTrail.mark("bake %s %dx%d scale %.2f" % [world_id, int(view_size.x), int(view_size.y), s])
 	for l in _layers:
 		var b: Vector2 = l.band.call()
 		var h := maxf(b.y - b.x, 1.0)

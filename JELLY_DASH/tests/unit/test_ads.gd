@@ -103,11 +103,16 @@ func test_closing_early_gives_no_reward() -> void:
 
 
 func test_double_coins_grant_is_idempotent() -> void:
-	var sm = tree.root.get_node("SaveManager")
-	var before: int = sm.get_total_coins()
+	var sm: Node = load("res://scripts/save/save_manager.gd").new()
+	sm.save_path = "user://test_ads_grant_%d.json" % randi()
+	sm.load_data()
 	check(sm.grant_coins("ad_tok123", 40), "first grant")
 	check(not sm.grant_coins("ad_tok123", 40), "replay of the same ad token pays nothing")
-	check_eq(sm.get_total_coins() - before, 40, "exactly 40 added")
+	check_eq(sm.get_total_coins(), 40, "exactly 40 added")
+	for p in [sm.save_path, sm.backup_path()]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	sm.free()
 
 
 func test_dev_uses_google_test_ids_only() -> void:

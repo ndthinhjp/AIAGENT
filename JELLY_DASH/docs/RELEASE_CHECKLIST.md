@@ -30,7 +30,7 @@ Ký hiệu: ✅ đã làm & kiểm chứng trong repo · ⬜ còn phải làm (c
 | ✅ | Gradle build + plugin AdMob v5.1.0 → APK release (59 MB) và **AAB** (preset "Android Play (AAB)") build + ký thành công | `docs/ADS.md` |
 | ⬜ | Đặt `target_sdk` theo yêu cầu hiện hành của Google Play (kiểm tra trong Play Console) | |
 | ✅ | Quyền `AD_ID`, `INTERNET`, `ACCESS_NETWORK_STATE` + `APPLICATION_ID` trong manifest (kiểm tra bằng aapt2) | |
-| ⬜ | Thay **App ID test** bằng App ID thật: Project Settings → Admob → Android → app_id | |
+| ✅ | App ID AdMob Android thật đã đặt (Project Settings → Admob → Android → app_id) | iOS: chưa |
 
 ### Ký bản release (không đưa mật khẩu vào repo)
 ```bash

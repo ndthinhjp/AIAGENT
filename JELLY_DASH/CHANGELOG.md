@@ -12,12 +12,13 @@
 - `AdMobProvider` rewritten against the plugin's real GDScript API (`MobileAds`, `RewardedAdLoader`/`RewardedAd`, `InterstitialAdLoader`/`InterstitialAd`, `OnUserEarnedRewardListener`, UMP consent + privacy options form). The previous version targeted a singleton API the plugin does not have and would never have shown ads.
 - Ads limited to content rating PG. A late "reward earned" callback (after "dismissed") is still honoured within 0.5 s; stray rewards are ignored.
 - Release builds log a warning when they would show Google test ads (no `ads_production.json`).
+- Real AdMob **App ID for Android** set in Project Settings (`[admob]`); ad units stay on Google's test IDs until `ads_production.json` is provided.
 
 ### Tests
 - `tests/unit/test_admob_provider.gd` (7 tests) drives the provider through the plugin's official desktop mocks. 75 tests / 2,679 checks + 48 UI-fit checks, 0 failed.
 
 ### Verified builds
-- Debug APK, release APK (59 MB) and AAB built with Gradle, signed with a test key and verified; manifest contains the AdMob App ID (Google test ID for now) and plugin entries. **Not yet run on a physical device.**
+- Debug APK, release APK (59 MB) and AAB built with Gradle, signed with a test key and verified; manifest contains the real AdMob Android App ID and plugin entries. **Not yet run on a physical device.**
 
 ## [0.5.0] – 2026-12-09 — Phase 5: Mobile Release preparation
 

@@ -8,6 +8,10 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-2919062484013109~7003831852"
+
 [application]
 
 config/name="JELLY DASH"

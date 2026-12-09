@@ -37,7 +37,7 @@ Mọi con số nằm trong `ads_config.json → policy`.
    "ios": {"rewarded": "...", "interstitial": "..."}}
   ```
   ID thật chỉ được dùng trong **bản release**; bản debug luôn dùng ID test.
-- **App ID** AdMob (dạng `ca-app-pub-XXXX~YYYY`): Project → Project Settings → General → **Admob** → Android / iOS → `app_id` (lưu trong `project.godot`, mục `[admob]`). Hiện đang là **App ID test của Google**; thay bằng App ID của bạn trước khi build release. App ID không phải bí mật (nằm sẵn trong APK).
+- **App ID** AdMob (dạng `ca-app-pub-XXXX~YYYY`): Project → Project Settings → General → **Admob** → Android / iOS → `app_id` (lưu trong `project.godot`, mục `[admob]`). **Android: đã đặt App ID thật** `ca-app-pub-2919062484013109~7003831852`. iOS: vẫn là App ID test (chưa tạo app iOS trên AdMob). App ID không phải bí mật (nằm sẵn trong APK).
 - **Cảnh báo:** bản release **không có** `ads_production.json` sẽ hiện quảng cáo **test** (không có doanh thu). Đây là cố ý để thử trên máy thật; nhớ thêm file trước khi build bản nộp store.
 
 ## Consent & quyền riêng tư
@@ -64,5 +64,5 @@ Mọi con số nằm trong `ads_config.json → policy`.
 ## Còn phải làm
 1. **Chạy APK trên điện thoại thật** (môi trường phát triển không có thiết bị/emulator): quảng cáo test hiện ra, xem hết → được thưởng, đóng sớm → không, mất mạng → nút xem quảng cáo không hiện, interstitial đúng tần suất.
 2. Kiểm tra form consent UMP: trong AdMob → Privacy & messaging tạo thông báo GDPR; thử bằng chế độ debug geography EEA.
-3. Thay App ID test bằng App ID thật (Project Settings → Admob), tạo `ads_production.json` với 2 Ad unit ID thật, build release.
+3. ~~App ID Android~~ (đã xong). Tạo `ads_production.json` với 2 Ad unit ID thật, build release.
 4. iOS: tải `ios-template` của plugin, điền App ID trong `ios/plugins/poing-godot-admob-ads.gdip`, build trên macOS/Xcode; thêm App Tracking Transparency.

@@ -4,7 +4,7 @@
 
 Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một ngón tay) — Godot 4.5 / GDScript, Android & iOS, song ngữ Tiếng Việt / English.
 
-> Trạng thái **0.7.4 — vuốt để cuộn danh sách chọn map (và shop, sự kiện, thành tựu) trên điện thoại, thêm mũi tên ‹ › để lật trang; map sự kiện đang mở hiện đầu danh sách chọn thế giới; sửa lỗi bản release bị đóng trên điện thoại (đã thử trên Galaxy S26 Ultra); 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
+> Trạng thái **0.8.0 — tên người chơi hiện trên đầu Jelly + bảng Kỷ lục top 10 trên máy; vuốt để cuộn danh sách chọn map (và shop, sự kiện, thành tựu) trên điện thoại, thêm mũi tên ‹ › để lật trang; map sự kiện đang mở hiện đầu danh sách chọn thế giới; sửa lỗi bản release bị đóng trên điện thoại (đã thử trên Galaxy S26 Ultra); 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
 > **Chưa phát hành**: chưa thử trên máy thật, chưa build iOS (cần macOS), chưa nộp store. Các bước còn lại: `docs/RELEASE_CHECKLIST.md`.
 
 ![Home](docs/screenshots/01_home_vi.png)
@@ -114,6 +114,15 @@ Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung g
 - **Đồng hồ offline**: lưu thời điểm lần cuối mở game; nếu đồng hồ máy bị lùi quá 36 giờ, sự kiện chỉ được coi là mở khi nó cũng mở tại thời điểm đã lưu. Đây là kiểm tra hợp lý cơ bản, **không phải chống gian lận tuyệt đối** (không phát hiện được việc chỉnh đồng hồ tiến lên khi offline).
 - Hiệu ứng (đèn, cờ bay, pháo hoa, chim én, tuyết) chỉ ở bầu trời/nền phía sau, không che đường chạy. Pháo hoa Tết chỉ ở nửa trên màn hình.
 - Chữ trong map Tết là tiếng Việt thật ("Chúc Mừng Năm Mới", "An Khang Thịnh Vượng", "Vạn Sự Như Ý", "Mừng Xuân"), không dùng chữ giả hay hoạ tiết Trung Quốc. Nhạc Tết dùng thang ngũ cung, nhạc Giáng Sinh có chuông — đều tổng hợp bằng code.
+
+## Tên người chơi & Kỷ lục (0.8.0)
+
+![Tên trên đầu Jelly](docs/screenshots/27_name_run_vi.png)
+![Kỷ lục](docs/screenshots/26_records_vi.png)
+
+- **Tên hiển thị**: người chơi tự đặt (tối đa 12 ký tự, giữ dấu tiếng Việt; có nút *Ngẫu nhiên* gợi ý tên dễ thương). Tên hiện trong thẻ hồng nhỏ có trái tim trên đầu Jelly — cả ở Home và khi chạy, nằm trên mũ/tai của skin. Mở bảng đặt tên bằng cách chạm thẻ tên trên Home ("+ Đặt tên" khi chưa có) hoặc nút *Đổi tên* trong Kỷ lục; game tự hỏi **một lần** sau lượt chơi đầu tiên. Để trống = không hiện thẻ. Ô nhập tự đẩy lên trên bàn phím ảo.
+- **Kỷ lục** (nút bục vinh quang trên Home): 10 lượt điểm cao nhất **trên máy này** — huy chương vàng/bạc/đồng, tên lúc chơi, thế giới, quãng đường, ngày; lượt vừa chơi được tô viền hồng. Màn Game Over báo "Vào bảng Kỷ lục: hạng #N" (hạng 1 thì đã có ruy băng *Kỷ lục mới*). Lượt hồi sinh chỉ tính một dòng.
+- **Quyền riêng tư**: tên và kỷ lục chỉ nằm trong file save trên máy, không gửi đi đâu. Chưa có bảng xếp hạng online — nếu làm (ví dụ Google Play Games Services / Game Center) cần đăng ký dịch vụ trên Play Console/App Store Connect, cập nhật chính sách quyền riêng tư và khai báo Data safety.
 
 ## Lộ trình
 

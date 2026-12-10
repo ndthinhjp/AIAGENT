@@ -14,6 +14,10 @@ const SAVE_VERSION := 2
 const FLUSH_INTERVAL := 1.0
 const LEDGER_SIZE := 8
 const AD_GRANTS_KEPT := 32
+## Player name shown above Jelly (local only, never sent anywhere).
+const NAME_MAX := 12
+## Local "Records" board: best runs on this device.
+const TOP_SCORES_KEPT := 10
 const STAT_KEYS := ["runs", "distance_total", "coins_collected", "patterns_cleared", "best_combo", "daily_claims", "revives", "coins_spent"]
 
 var save_path := "user://jelly_dash_save.json"
@@ -23,6 +27,10 @@ var _since_flush := 0.0
 var loaded_from := "defaults"  # "save" | "backup" | "defaults"
 ## Worlds unlocked by the last finished run (for the Game Over notice).
 var last_unlocked_worlds: Array = []
+## Rank (1..TOP_SCORES_KEPT) the last finished run reached on the Records
+## board, 0 when it did not make it.
+var last_rank := 0
+var last_run_id := ""
 
 
 static func default_data() -> Dictionary:
@@ -47,6 +55,9 @@ static func default_data() -> Dictionary:
 		"events": {},
 		"cosmetics": {"owned": [], "trail": "", "home_decor": ""},
 		"clock": {"last_seen": 0},
+		"player_name": "",
+		"name_prompted": false,
+		"top_scores": [],
 	}
 
 
@@ -208,6 +219,18 @@ static func sanitize(d: Dictionary) -> Dictionary:
 		if typeof(v) == TYPE_STRING and owned.has(v):
 			clean_cos[slot] = v
 	out.cosmetics = clean_cos
+	out.player_name = clean_name(out.player_name)
+	var tops: Array = []
+	for e in out.top_scores:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var num := func(v): return maxi(int(v), 0) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else 0
+		var w = e.get("world", "jelly_land")
+		tops.append({"id": str(e.get("id", "")), "score": num.call(e.get("score", 0)),
+			"dist": num.call(e.get("dist", 0)), "time": num.call(e.get("time", 0)),
+			"world": w if typeof(w) == TYPE_STRING and WorldData.has(w) else "jelly_land",
+			"skin": str(e.get("skin", "classic")), "name": clean_name(e.get("name", ""))})
+	out.top_scores = _sorted_tops(tops)
 	var ls = out.clock.get("last_seen", 0)
 	out.clock = {"last_seen": maxi(int(ls), 0) if typeof(ls) in [TYPE_INT, TYPE_FLOAT] else 0}
 	return out
@@ -302,6 +325,8 @@ func finish_run(run_id: String, score: int, distance: int, coins: int, summary: 
 	entry.patterns = maxi(patterns, int(entry.get("patterns", 0)))
 	max_stat("best_combo", int(summary.get("combo", 0)))
 	last_unlocked_worlds = _refresh_world_unlocks()
+	last_run_id = run_id
+	last_rank = _record_top_score(run_id, score, distance, String(summary.get("world", get_playable_world())))
 	mark_dirty()
 	save_now()
 	return is_best
@@ -530,3 +555,81 @@ func is_tutorial_completed() -> bool:
 func set_tutorial_completed() -> void:
 	data.tutorial_completed = true
 	mark_dirty()
+
+
+# ---------------------------------------------------------------- name & records
+
+## Trims, drops control characters, collapses spaces and caps the length.
+static func clean_name(v) -> String:
+	if typeof(v) != TYPE_STRING:
+		return ""
+	var out := ""
+	var last_space := true
+	for ch in String(v):
+		var code := ch.unicode_at(0)
+		var is_space := ch == " " or ch == "\t" or code == 0xA0
+		if not is_space and (code < 32 or code == 127 or (code >= 0x200B and code <= 0x200F) or code == 0xFEFF):
+			continue
+		if is_space:
+			if last_space:
+				continue
+			ch = " "
+		out += ch
+		last_space = is_space
+	return out.strip_edges().left(NAME_MAX).strip_edges()
+
+
+func get_player_name() -> String:
+	return String(data.get("player_name", ""))
+
+
+func set_player_name(v: String) -> String:
+	data.player_name = clean_name(v)
+	data.name_prompted = true
+	mark_dirty()
+	save_now()
+	data_changed.emit()
+	return data.player_name
+
+
+func was_name_prompted() -> bool:
+	return bool(data.get("name_prompted", false))
+
+
+func mark_name_prompted() -> void:
+	data.name_prompted = true
+	mark_dirty()
+
+
+## Best runs on this device, highest first.
+func top_scores() -> Array:
+	return data.top_scores
+
+
+static func _sorted_tops(tops: Array) -> Array:
+	tops.sort_custom(func(a, b):
+		if int(a.score) != int(b.score):
+			return int(a.score) > int(b.score)
+		return int(a.time) < int(b.time))  # equal score: the earlier run ranks first
+	return tops.slice(0, TOP_SCORES_KEPT)
+
+
+## Puts the run on the Records board. A revived run finishes twice: its entry
+## is updated, never added again. Returns its rank (1-based) or 0.
+func _record_top_score(run_id: String, score: int, distance: int, world: String) -> int:
+	var tops: Array = data.top_scores
+	var entry: Dictionary = {}
+	for e in tops:
+		if String(e.id) == run_id:
+			entry = e
+			break
+	if entry.is_empty():
+		if score <= 0:
+			return 0
+		entry = {"id": run_id, "score": 0, "dist": 0, "time": int(Time.get_unix_time_from_system()),
+			"world": world, "skin": get_selected_skin(), "name": get_player_name()}
+		tops.append(entry)
+	entry.score = maxi(int(entry.score), score)
+	entry.dist = maxi(int(entry.dist), distance)
+	data.top_scores = _sorted_tops(tops)
+	return data.top_scores.find(entry) + 1

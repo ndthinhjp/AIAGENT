@@ -368,7 +368,7 @@ func _finish_run() -> void:
 	var event_before := SeasonalEvents.claimable_count(event_id) if event_id != "" else 0
 	_report_event_run()
 	var is_best := SaveManager.finish_run(run_id, score, distance_m(), coins,
-		{"picked": coins_picked, "patterns": patterns_cleared, "combo": best_combo})
+		{"picked": coins_picked, "patterns": patterns_cleared, "combo": best_combo, "world": world_id})
 	AudioManager.play("new_best" if is_best else "game_over")
 	if is_best:
 		effects.burst("confetti", Vector2(get_viewport_rect().size.x * 0.5, get_viewport_rect().size.y * 0.3))
@@ -383,6 +383,8 @@ func _finish_run() -> void:
 		AudioManager.play("unlock")
 	elif Achievements.claimable_count(SaveManager) > claimable_before:
 		notice = LanguageManager.text("NOTICE_ACHIEVEMENT")
+	elif SaveManager.last_rank > 1:
+		notice = LanguageManager.text("NOTICE_RECORD_RANK", {"value": SaveManager.last_rank})
 	game_over.set_notice(notice)
 	if not _run_reported:
 		_run_reported = true

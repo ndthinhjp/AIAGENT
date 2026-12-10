@@ -176,6 +176,13 @@ func _draw() -> void:
 			DrawKit.fill(self, tri, shade if shade.a > 0.3 else DesignTokens.INK)
 		"star":
 			DrawKit.fill(self, DrawKit.star_points(c, 44 * u, 20 * u), color)
+		"podium":
+			# Three steps (2 - 1 - 3) with a star over the winner.
+			DrawKit.rrect(self, Rect2(c + Vector2(-46, 2) * u, Vector2(30, 38) * u), 5 * u, color)
+			DrawKit.rrect(self, Rect2(c + Vector2(-15, -14) * u, Vector2(30, 54) * u), 5 * u, color)
+			DrawKit.rrect(self, Rect2(c + Vector2(16, 12) * u, Vector2(30, 28) * u), 5 * u, color)
+			DrawKit.fill(self, DrawKit.star_points(c + Vector2(0, -32) * u, 15 * u, 6.5 * u), color)
+			DrawKit.circle(self, c + Vector2(0, 2) * u, 6 * u, shade if shade.a > 0.3 else Color(0, 0, 0, 0.22))
 		"shield":
 			var sh := PackedVector2Array([c + Vector2(0, -40) * u, c + Vector2(34, -28) * u, c + Vector2(30, 8) * u, c + Vector2(0, 40) * u, c + Vector2(-30, 8) * u, c + Vector2(-34, -28) * u])
 			DrawKit.fill(self, sh, color)

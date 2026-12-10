@@ -194,6 +194,21 @@
 		"GREET_TET_3": {"vi": "Chúc Mừng Năm Mới!", "en": "Happy New Year!"},
 		"GREET_TET_4": {"vi": "Phát Tài Phát Lộc!", "en": "Wealth and luck!"},
 		"DIAG_TRAIL_TITLE": {"vi": "Lần chơi trước bị đóng đột ngột. Hãy chụp màn hình này gửi nhà phát triển.", "en": "The last session closed unexpectedly. Please screenshot this for the developer."},
-		"DIAG_TRAIL_CLOSE": {"vi": "Đóng", "en": "Close"}
+		"DIAG_TRAIL_CLOSE": {"vi": "Đóng", "en": "Close"},
+		"NAME_TITLE": {"vi": "Tên của bạn", "en": "Your name"},
+		"NAME_HINT": {"vi": "Tên hiện trên đầu Jelly và trong bảng Kỷ lục. Chỉ lưu trên máy này.", "en": "Shown above Jelly and on the Records board. Saved on this device only."},
+		"NAME_PLACEHOLDER": {"vi": "Nhập tên (tối đa 12 ký tự)", "en": "Type a name (up to 12 letters)"},
+		"NAME_RANDOM": {"vi": "Ngẫu nhiên", "en": "Random"},
+		"NAME_SAVE": {"vi": "Lưu tên", "en": "Save"},
+		"NAME_PREVIEW_EMPTY": {"vi": "Chưa có tên", "en": "No name yet"},
+		"NAME_ADD": {"vi": "+ Đặt tên", "en": "+ Add name"},
+		"NAME_SUGGESTIONS": {"vi": "Thạch Dâu|Kẹo Bông|Bánh Flan|Bé Bơ|Mochi|Su Kem|Bánh Bao|Tí Nị|Bông Gòn|Kẹo Dẻo|Xoài Non|Bé Na", "en": "Jelly Bean|Gummy|Marshmallow|Bubblegum|Sprinkles|Cupcake|Mochi|Lollipop|Cocoa|Taffy|Bonbon|Pudding"},
+		"RECORDS_TITLE": {"vi": "Kỷ lục", "en": "Records"},
+		"RECORDS_SUBTITLE": {"vi": "10 lượt điểm cao nhất trên máy này", "en": "Top 10 runs on this device"},
+		"RECORDS_EMPTY": {"vi": "Chưa có kỷ lục nào — chơi một lượt để ghi tên lên bảng nhé!", "en": "No records yet — play a run to get on the board!"},
+		"RECORDS_NO_NAME": {"vi": "Jelly", "en": "Jelly"},
+		"RECORDS_EDIT_NAME": {"vi": "Đổi tên", "en": "Change name"},
+		"RECORDS_LAST_RUN": {"vi": "Lượt vừa chơi", "en": "Last run"},
+		"NOTICE_RECORD_RANK": {"vi": "Vào bảng Kỷ lục: hạng #{value}!", "en": "On the Records board: rank #{value}!"}
 	}
 }

@@ -143,7 +143,7 @@ Phong cách dễ thương có thể thu hút trẻ em. Có hai lựa chọn — 
 - Quảng cáo xen kẽ (interstitial) chỉ ở màn Game Over khi bấm Chơi lại / Về Home, tối đa 1 lần / 3 ván.
 
 ### Data safety (Play) — bản nháp, dựa trên khai báo của Google Mobile Ads SDK
-Game **tự nó** không thu thập/gửi dữ liệu nào (save chỉ nằm trên máy). Dữ liệu dưới đây do **AdMob SDK** thu thập khi bật quảng cáo thật — **đối chiếu lại với tài liệu "Google Mobile Ads SDK – data disclosure" mới nhất trước khi nộp**:
+Game **tự nó** không thu thập/gửi dữ liệu nào (save chỉ nằm trên máy). Từ 0.8.0 game có **tên hiển thị** (tùy chọn) và bảng **Kỷ lục** — cả hai chỉ nằm trong save trên máy, không gửi đi, nên theo định nghĩa của Play (dữ liệu không rời thiết bị) không phải khai báo là "thu thập"; nếu sau này làm bảng xếp hạng online thì phải khai báo lại. Dữ liệu dưới đây do **AdMob SDK** thu thập khi bật quảng cáo thật — **đối chiếu lại với tài liệu "Google Mobile Ads SDK – data disclosure" mới nhất trước khi nộp**:
 
 | Loại dữ liệu | Thu thập | Chia sẻ | Mục đích | Bắt buộc? |
 |---|---|---|---|---|

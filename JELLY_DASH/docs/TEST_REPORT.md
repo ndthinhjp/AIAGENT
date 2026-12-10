@@ -2,6 +2,12 @@
 
 Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
 
+## 0f. 0.8.0 — Tên người chơi + bảng Kỷ lục
+
+- Tự động: 95 tests / 3.220 checks + 163 UI checks, 0 lỗi. Mới: làm sạch tên (khoảng trắng, ký tự điều khiển/zero-width, giới hạn 12, giữ dấu tiếng Việt), bảng top 10 (thứ tự, giới hạn, bỏ điểm 0, bỏ lượt dưới hạng 10, hồi sinh chỉ một dòng, đổi tên không sửa lượt cũ, dữ liệu bị sửa tay), giao diện (thẻ tên Home, hỏi tên một lần sau lượt đầu, bảng đặt tên, bảng Kỷ lục 10 dòng vừa khung 1280×720 cả hai ngôn ngữ, thẻ tên nằm trên đầu nhân vật khi chạy).
+- Ảnh chụp render thật (tỉ lệ màn hình điện thoại 1560×720): `docs/screenshots/24_name_home_vi.png`, `25_name_panel_vi.png`, `26_records_vi.png`, `27_name_run_vi.png`.
+- **Chưa thử trên điện thoại thật**, đặc biệt bàn phím ảo (gõ tiếng Việt có dấu, ô nhập được đẩy lên trên bàn phím).
+
 ## 0e. 0.7.4 — Mũi tên lật trang (chọn map, cửa hàng)
 
 - Thêm mũi tên ‹ › ở mép danh sách ngang khi còn mục bị khuất; chạm để lật một trang, không chọn nhầm thẻ.

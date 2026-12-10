@@ -71,7 +71,8 @@ func test_home_panels_fit_both_languages() -> void:
 		lm.set_language(lang, false)
 		await frames(2)
 		var panels := {"settings": home._settings, "shop": home._shop, "daily": home._daily,
-				"achievements": home._achievements, "worlds": home._worlds, "events": home._events}
+				"achievements": home._achievements, "worlds": home._worlds, "events": home._events,
+				"records": home._records, "name": home._name_panel}
 		for k in panels:
 			var p: ModalPanel = panels[k]
 			p.open()
@@ -245,7 +246,7 @@ func test_all_scroll_lists_are_swipeable() -> void:
 	var home: HomeScreen = HOME.instantiate()
 	var vp := _host(home)
 	await frames(2)
-	for p in [home._worlds, home._shop, home._events, home._achievements]:
+	for p in [home._worlds, home._shop, home._events, home._achievements, home._records]:
 		var found := 0
 		var missing := 0
 		var stack: Array = [p]
@@ -259,6 +260,63 @@ func test_all_scroll_lists_are_swipeable() -> void:
 					missing += 1
 		check(found > 0 and missing == 0, "%s: every scroll list swipeable (%d/%d)" % [p.name, found, found + missing])
 	vp.queue_free()
+	_cleanup()
+
+
+## Name above Jelly (Home + run) and the Records board with a full top 10.
+func test_name_tag_and_records() -> void:
+	_prepare_save()
+	var sm = tree.root.get_node("SaveManager")
+	var home: HomeScreen = HOME.instantiate()
+	var vp := _host(home)
+	await frames(2)
+	check_eq(home._name_tag.text, "", "no name: tag text empty")
+	check(home._name_tag.shown_text() != "", "Home invites to add a name")
+	check(not HomeScreen.should_ask_name(), "no prompt before the first run")
+	sm.data.games_played = 1
+	check(HomeScreen.should_ask_name(), "prompt once after the first run")
+	# Name panel: typing, dice, save.
+	var np: NamePanel = home._name_panel
+	np.open()
+	await frames(2)
+	np.line.text = "  Bé   Na  "
+	np.line.text_changed.emit(np.line.text)
+	check_eq(np._preview.text, "Bé Na", "preview shows the cleaned name")
+	np._suggest()
+	check(NamePanel.suggestions().has(np.line.text), "dice picks a suggestion")
+	for n in NamePanel.suggestions():
+		check(String(n).length() <= sm.NAME_MAX, "suggestion fits: %s" % n)
+	np.line.text = "Thạch Dâu"
+	np._save()
+	await frames(1)
+	check(not np.visible, "save closes the panel")
+	check_eq(sm.get_player_name(), "Thạch Dâu", "name saved")
+	check_eq(home._name_tag.text, "Thạch Dâu", "Home tag shows the name")
+	check(not HomeScreen.should_ask_name(), "no prompt once a name is set")
+	# Records with 10 entries, Vietnamese + English, last run highlighted.
+	for i in 11:
+		sm.finish_run("ui_%02d" % i, 1000 + i * 37, 100 + i, 0, {"world": WorldData.order()[i % WorldData.order().size()]})
+	check_eq(sm.top_scores().size(), 10, "board full")
+	for lang in ["vi", "en"]:
+		tree.root.get_node("LanguageManager").set_language(lang, false)
+		home._records.open()
+		await frames(2)
+		check_eq(home._records._list.get_child_count() - 1, 10, "10 rows [%s]" % lang)
+		check(not home._records._empty.visible, "no empty message [%s]" % lang)
+		_fits(home._records, "records full [%s]" % lang)
+		_no_raw_keys(home._records, "records full [%s]" % lang)
+		home._records.close()
+	vp.queue_free()
+	# In a run: tag above the player, above the hat.
+	var game = GAME.instantiate()
+	var vp2 := _host(game)
+	await frames(3)
+	var pl: JellyPlayer = game.player
+	check(pl.name_tag != null and pl.name_tag.text == "Thạch Dâu", "player wears the name tag")
+	check(pl.name_tag.position.y < pl.view.head_top() * 0.9, "tag sits above the head (%.0f)" % pl.name_tag.position.y)
+	vp2.queue_free()
+	sm.data.top_scores = []
+	sm.data.player_name = ""
 	_cleanup()
 
 

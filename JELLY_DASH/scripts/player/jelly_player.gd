@@ -27,6 +27,8 @@ var _squash := Vector2.ONE
 var _squash_vel := Vector2.ZERO
 var _run_phase := 0.0
 var _tilt := 0.0
+## Player's name above the head (hidden when no name is set).
+var name_tag: NameTag
 
 const SPRING_K := 340.0
 const SPRING_DAMP := 13.0
@@ -42,6 +44,13 @@ func _ready() -> void:
 	hitbox.position = Vector2(0, -physics_config.hitbox_size.y * 0.5)
 	area_entered.connect(_on_area_entered)
 	_setup_particles()
+	name_tag = NameTag.new()
+	name_tag.name = "NameTag"
+	name_tag.z_index = 2
+	name_tag.font_size = 20
+	add_child(name_tag)
+	refresh_name()
+	SaveManager.data_changed.connect(refresh_name)
 	apply_skin(SaveManager.get_selected_skin())
 
 
@@ -172,7 +181,19 @@ func idle_step(delta: float) -> void:
 	_run_phase += delta * 3.0
 	_squash = Vector2(1.0 - sin(_run_phase) * 0.03, 1.0 + sin(_run_phase) * 0.04)
 	view.scale = _squash
+	_place_name_tag()
 	_update_shadow()
+
+
+func refresh_name() -> void:
+	if name_tag:
+		name_tag.text = SaveManager.get_player_name()
+
+
+## Rides just above the head (and hat), following the bounce but not the tilt.
+func _place_name_tag() -> void:
+	if name_tag:
+		name_tag.position = Vector2(0, view.position.y + view.head_top() * view.scale.y - 6.0)
 
 
 func _animate(delta: float) -> void:
@@ -200,6 +221,7 @@ func _animate(delta: float) -> void:
 	view.scale = _squash
 	_tilt = lerpf(_tilt, clampf(-motor.vy * 0.00018, -0.18, 0.18) if not motor.grounded else 0.0, minf(1.0, delta * 12.0))
 	view.rotation = _tilt
+	_place_name_tag()
 	trail.emitting = alive and not motor.grounded
 	_update_shadow()
 

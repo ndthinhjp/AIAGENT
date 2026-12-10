@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0] – 2026-12-10 — Player name above Jelly + Records board
+
+> Not released. Tested automatically and with screenshots; **not yet run on a physical device** (on-screen keyboard behaviour in particular).
+
+### Added
+- **Player name**: optional display name (max 12 characters, Vietnamese marks kept; spaces trimmed/collapsed, control and zero-width characters removed) shown in a small candy tag (white pill, pink rim, heart, tail) above Jelly — on Home and during runs, placed above each skin's hat/ears (`JellyView.head_top()`), following the bounce but not the tilt. `NameTag` node, `NamePanel` (text box, *Random* cute-name button per language, live preview, Save). Opened by tapping the tag on Home ("+ Add name" when empty) or *Change name* on the Records board; asked **once** automatically after the first finished run. The panel lifts the text box above the on-screen keyboard.
+- **Records board** (`RecordsPanel`, new podium button on Home): the 10 best runs on this device — gold/silver/bronze medals, name at the time of the run, world, distance, date, score; the last run is highlighted. Game Over shows "On the Records board: rank #N!" for ranks 2–10 (rank 1 already shows the *New best* ribbon). A revived run is listed once with its final score. Swipe-scrollable.
+- Save: `player_name`, `name_prompted`, `top_scores` (validated and capped on load; tampered entries repaired or dropped). Old saves load with an empty name and board.
+- 15 new strings (vi/en).
+
+### Privacy
+- Name and records stay in the local save, never sent anywhere (not to ads). Privacy policy (md + html) and Data safety notes updated. There is no online leaderboard.
+
+### Changed
+- Version 0.8.0 / code 12.
+
+### Tests
+- `test_player_name_is_cleaned`, `test_records_board_top10` (order, cap 10, zero score ignored, below-10th ignored, revive counted once, old entries keep their name, tampered data), `test_name_tag_and_records` (Home tag + placeholder, prompt once after the first run, panel preview/dice/save, 10-row board fits 1280×720 in both languages with no raw keys, tag above the player's head in a run). 95 tests / 3,220 checks + 163 UI checks, 0 failed.
+
 ## [0.7.4] – 2026-12-10 — Page arrows on horizontal lists
 
 > Not released. Tested automatically; **not yet run on a physical device.**

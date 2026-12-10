@@ -31,6 +31,9 @@ var _world_btn: CandyButton
 var _daily_dot: Control
 var _ach_dot: Control
 var _panels: Array = []
+var _records: RecordsPanel
+var _name_panel: NamePanel
+var _name_tag: NameTag
 
 
 func _ready() -> void:
@@ -45,6 +48,9 @@ func _ready() -> void:
 	_jelly_glow.draw.connect(_draw_glow)
 	_jelly = JellyView.new()
 	add_child(_jelly)
+	_name_tag = NameTag.new()
+	_name_tag.font_size = 30
+	add_child(_name_tag)
 
 	var safe := SafeAreaMargin.new()
 	add_child(safe)
@@ -72,6 +78,10 @@ func _ready() -> void:
 	_event_btn.tapped.connect(func(): _events.open_event())
 	top.add_child(_event_btn)
 	_event_dot = _dot(_event_btn)
+	var podium := CandyButton.icon("podium", "mint", 88)
+	podium.name = "RecordsButton"
+	podium.tapped.connect(func(): _records.open())
+	top.add_child(podium)
 	top.add_child(UiKit.spacer())
 	var pill := UiKit.coin_pill()
 	pill[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -146,15 +156,29 @@ func _ready() -> void:
 	add_child(_events)
 	_events.claimed.connect(_on_event_reward)
 	_events.closed.connect(_apply_selection)
-	_panels = [_shop, _daily, _achievements, _worlds, _events, _settings]
+	_records = RecordsPanel.new()
+	add_child(_records)
+	_name_panel = NamePanel.new()
+	add_child(_name_panel)
+	_records.edit_name_pressed.connect(func():
+		_records.close()
+		_name_panel.open())
+	_name_panel.saved.connect(func(_n): _refresh_name())
+	_panels = [_name_panel, _shop, _daily, _achievements, _worlds, _events, _records, _settings]
 	_apply_selection()
 
 	get_viewport().size_changed.connect(_layout)
 	SaveManager.data_changed.connect(_refresh_stats)
 	_refresh_stats()
 	_layout()
+	_refresh_name()
+	LanguageManager.language_changed.connect(func(_c): _refresh_name())
 	if not CrashTrail.previous.is_empty():
 		_show_crash_trail.call_deferred()
+	elif should_ask_name():
+		# Once, after the first run: invite the player to name their Jelly.
+		SaveManager.mark_name_prompted()
+		_name_panel.open.call_deferred()
 	AudioManager.apply_settings()
 
 
@@ -184,6 +208,17 @@ func _draw_glow() -> void:
 	for i in 5:
 		DrawKit.ellipse(_jelly_glow, Vector2(0, -90), Vector2(190 - i * 26, 150 - i * 20), Color(1, 1, 1, 0.07), 0.0, 40)
 	DrawKit.ellipse(_jelly_glow, Vector2(0, 4), Vector2(96, 18), Color(0.23, 0.12, 0.36, 0.2), 0.0, 32)
+
+
+## Ask for a name once, after the player has finished a first run.
+static func should_ask_name() -> bool:
+	return not SaveManager.was_name_prompted() and SaveManager.get_player_name() == "" \
+		and int(SaveManager.data.get("games_played", 0)) >= 1
+
+
+func _refresh_name() -> void:
+	_name_tag.text = SaveManager.get_player_name()
+	_name_tag.placeholder = LanguageManager.text("NAME_ADD")
 
 
 func _refresh_stats() -> void:
@@ -262,12 +297,18 @@ func _process(delta: float) -> void:
 		sq = Vector2(1.0 + k * 0.5, 1.0 - k * 0.5)
 	_jelly.position.y = get_viewport_rect().size.y - GROUND_FROM_BOTTOM - hop_y
 	_jelly.scale = sq * base
+	_name_tag.position = _jelly.position + Vector2(0, _jelly.head_top() * _jelly.scale.y - 10.0)
 	var mouse := get_viewport().get_mouse_position()
 	_jelly.look = ((mouse - _jelly.position) / 400.0).limit_length(1.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if _name_tag.pill_rect().grow(14.0).has_point(event.position - _name_tag.position):
+			AudioManager.play("click", 0.05)
+			_name_panel.open()
+			get_viewport().set_input_as_handled()
+			return
 		var local: Vector2 = event.position - _jelly.position
 		if absf(local.x) < 110.0 and local.y < 10.0 and local.y > -200.0:
 			_squish = 0.6

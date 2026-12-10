@@ -1,6 +1,6 @@
 # JELLY DASH — Chính sách quyền riêng tư / Privacy Policy
 
-*Hiệu lực / Effective: 2026-12-09 · Phiên bản ứng dụng / App version: 0.5.0*
+*Hiệu lực / Effective: 2026-12-10 · Phiên bản ứng dụng / App version: 0.8.0*
 
 > **Bản nháp cho nhà phát hành.** Trước khi đăng: điền tên nhà phát hành và email liên hệ ở các chỗ `[…]`, đăng bản HTML (`docs/privacy_policy.html`) lên một URL công khai, rồi dán URL đó vào Play Console / App Store Connect. Tài liệu này không phải tư vấn pháp lý.
 >
@@ -13,9 +13,9 @@
 **JELLY DASH** ("trò chơi") do **[TÊN NHÀ PHÁT HÀNH]** phát hành. Chính sách này giải thích dữ liệu nào được dùng khi bạn chơi.
 
 ### 1. Dữ liệu trò chơi lưu trên thiết bị
-Trò chơi lưu **chỉ trên thiết bị của bạn**: điểm cao nhất, số xu, skin và thế giới đã mở, cài đặt (âm thanh, rung, ngôn ngữ), thống kê chơi, ngày nhận quà hằng ngày, thành tích và lựa chọn đồng ý quảng cáo.
+Trò chơi lưu **chỉ trên thiết bị của bạn**: điểm cao nhất, số xu, skin và thế giới đã mở, cài đặt (âm thanh, rung, ngôn ngữ), thống kê chơi, ngày nhận quà hằng ngày, thành tích, lựa chọn đồng ý quảng cáo, **tên hiển thị** bạn tự nhập (không bắt buộc) và bảng **Kỷ lục** 10 lượt chơi điểm cao nhất (tên, điểm, quãng đường, thế giới, ngày chơi).
 - Không cần tài khoản, không đăng nhập.
-- Chúng tôi **không** gửi dữ liệu này đến máy chủ nào và **không** tự thu thập dữ liệu cá nhân (tên, email, danh bạ, ảnh, vị trí chính xác…).
+- Chúng tôi **không** gửi dữ liệu này đến máy chủ nào và **không** tự thu thập dữ liệu cá nhân (email, danh bạ, ảnh, vị trí chính xác…). Tên hiển thị chỉ dùng để hiện trên đầu nhân vật và trong bảng Kỷ lục trên máy; nó không được gửi đi đâu (kể cả cho quảng cáo). Bạn có thể dùng biệt danh, đổi hoặc xóa tên bất cứ lúc nào.
 - Trò chơi đọc ngôn ngữ hệ thống chỉ để chọn sẵn Tiếng Việt hoặc English.
 - Gỡ cài đặt trò chơi sẽ xóa toàn bộ dữ liệu này.
 
@@ -51,9 +51,9 @@ Khi chính sách thay đổi, chúng tôi cập nhật trang này và ngày hi�
 **JELLY DASH** (the "game") is published by **[PUBLISHER NAME]**. This policy explains what data is used when you play.
 
 ### 1. Game data stored on your device
-The game stores **only on your device**: your best score, coins, unlocked skins and worlds, settings (sound, vibration, language), play statistics, daily-reward dates, achievements and your ad-consent choice.
+The game stores **only on your device**: your best score, coins, unlocked skins and worlds, settings (sound, vibration, language), play statistics, daily-reward dates, achievements, your ad-consent choice, the optional **display name** you type, and the **Records** board of your 10 best runs (name, score, distance, world, date).
 - No account and no sign-in.
-- We do **not** send this data to any server and we do **not** collect personal data ourselves (name, e-mail, contacts, photos, precise location…).
+- We do **not** send this data to any server and we do **not** collect personal data ourselves (e-mail, contacts, photos, precise location…). The display name is only shown above your character and on the on-device Records board; it is never sent anywhere (not to ads either). Use a nickname, and change or clear it at any time.
 - The game reads the system language only to pre-select Vietnamese or English.
 - Uninstalling the game deletes all of this data.
 

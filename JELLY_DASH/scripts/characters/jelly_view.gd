@@ -95,6 +95,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Highest point of the drawing (head + accessory) in local units, before
+## scale: where a name tag can sit without covering a hat or ears.
+func head_top() -> float:
+	var k := body_size.y / 76.0
+	match accessory:
+		"wizard_hat": return -128.0 * k
+		"bunny_ears": return -120.0 * k
+		"horn": return -108.0 * k
+		"antlers", "cherry", "santa_hat": return -101.0 * k
+		"crown", "cat_ears", "bear_ears", "frog_eyes", "leaf": return -93.0 * k
+	return -80.0 * k
+
+
 func _draw() -> void:
 	var a := body_size.x * 0.5
 	var b := body_size.y * 0.5

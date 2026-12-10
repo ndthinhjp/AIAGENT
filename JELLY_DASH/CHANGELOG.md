@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.1] – 2026-12-10 — Fix: release build closing on phones
+
+> Not released. The fix was confirmed by the user on a Galaxy S26 Ultra (diagnostic build 0.7.0-diagC).
+
+### Fixed
+- **Release builds closed by themselves on Android** (0.6.0 and 0.7.0; debug builds were fine) when choosing a world or a few seconds into a run. AdMob was ruled out with two diagnostic builds (one without the plugin still crashed). The only multithreaded code in the game — world music synthesised on a `WorkerThreadPool` task, started on world switches — was removed: the 7 music loops are now rendered ahead of time by `tools/render_music.gd` into `assets/audio/music/<world>.wav` (16-bit PCM, forward loop, same sound as before) and loaded on demand. The diagnostic build with this change no longer crashes on the device. The exact faulting line was not captured (no device log), so the root cause is very likely, not proven, to be that thread.
+- Debug export preset now declares INTERNET and ACCESS_NETWORK_STATE itself, like the release presets (before, debug APKs only got them through the AdMob plugin's manifest).
+
+### Added
+- `CrashTrail` autoload (off by default; project setting `jelly_dash/diagnostics/crash_trail`): flushed breadcrumb log of key game steps; after an abrupt end, Home shows the last steps once for a tester to screenshot. Local only, no personal data.
+- `tests/unit/test_audio.gd`: music files exist and loop, no threads, crash trail off by default.
+
+### Changed
+- Version 0.7.1 / code 8. APK about 5 MB larger (uncompressed music; can move to QOA compression later).
+
 ## [0.7.0] – 2026-12-09 — Seasonal worlds: Merry Christmas + Vietnamese Lunar New Year
 
 > Not released. Tested automatically and with screenshots only; **not yet run on a physical device.**

@@ -1,6 +1,20 @@
-# JELLY DASH – Test Report (0.7.0)
+# JELLY DASH – Test Report (0.7.1)
 
 Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
+
+## 0c. 0.7.1 — Lỗi bản release bị đóng trên điện thoại
+
+| Bước | Kết quả |
+|---|---|
+| Triệu chứng | APK release 0.6.0/0.7.0 bị đóng trên Galaxy S26 Ultra và một máy HyperOS; APK debug 0.6.0 chạy bình thường |
+| Phân tích APK | App ID AdMob, thư viện native (căn lề 16 KB), AAR plugin, quyền — đều đúng và giống nhau giữa debug/release |
+| Bản chẩn đoán A (không có AdMob) | vẫn đóng sau vài giây chơi → loại trừ AdMob |
+| Bản chẩn đoán B (plugin có, không khởi tạo quảng cáo) | đóng khi bấm chọn map |
+| Tái hiện trên máy chủ | bản Linux release + bot (chọn 3 map, chơi, thua, chơi lại; 2400×1080; âm thanh thật qua PulseAudio): không lỗi — lỗi chỉ xuất hiện trên ARM/Android |
+| Sửa | bỏ luồng WorkerThreadPool tổng hợp nhạc (đoạn code đa luồng duy nhất), nhạc dựng sẵn thành file |
+| Bản chẩn đoán C (đầy đủ + sửa + nhật ký) | **người dùng xác nhận chơi ổn trên S26 Ultra** |
+| Test tự động | 88 test / 3.069 check, 0 lỗi · UI: 92 check, 0 lỗi |
+| Chưa chắc chắn | chưa có log crash từ máy nên nguyên nhân gốc là suy luận có cơ sở, chưa được chứng minh bằng stack trace; nhật ký chẩn đoán vẫn có thể bật lại nếu lỗi tái xuất |
 
 ## 0b. 0.7.0 — Thế giới sự kiện mùa (Giáng Sinh, Tết Nguyên Đán)
 

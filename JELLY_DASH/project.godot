@@ -16,7 +16,7 @@ general/android/app_id="ca-app-pub-2919062484013109~7003831852"
 
 config/name="JELLY DASH"
 config/description="Bounce. Fly. Don't fall!"
-config/version="0.7.0"
+config/version="0.7.1"
 run/main_scene="res://scenes/main/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.5", "GL Compatibility")

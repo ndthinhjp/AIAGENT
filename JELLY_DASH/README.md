@@ -4,7 +4,7 @@
 
 Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một ngón tay) — Godot 4.5 / GDScript, Android & iOS, song ngữ Tiếng Việt / English.
 
-> Trạng thái **0.7.0 — 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
+> Trạng thái **0.7.1 — sửa lỗi bản release bị đóng trên điện thoại (đã thử trên Galaxy S26 Ultra); 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
 > **Chưa phát hành**: chưa thử trên máy thật, chưa build iOS (cần macOS), chưa nộp store. Các bước còn lại: `docs/RELEASE_CHECKLIST.md`.
 
 ![Home](docs/screenshots/01_home_vi.png)
@@ -52,7 +52,8 @@ scenes/
                          floating_platform, falling_drop, pulse_spikes
   collectibles/          coin.tscn
 scripts/
-  core/                  physics_config.gd, difficulty_config.gd (Resource), draw_kit.gd, main.gd
+  core/                  physics_config.gd, difficulty_config.gd (Resource), draw_kit.gd, main.gd,
+                         crash_trail.gd (nhật ký chẩn đoán, mặc định TẮT)
   player/                jelly_motor.gd (vật lý thuần, tất định), jelly_player.gd
   characters/            jelly_view.gd (nhân vật vẽ vector, 7 biểu cảm)
   levels/                pattern_library.gd, pattern_validator.gd, level_generator.gd, parallax_world.gd,
@@ -79,7 +80,7 @@ data/
   events/events.json     sự kiện mùa: bật/tắt, ngày, vật phẩm, skin, nhiệm vụ, phần thưởng
 tests/                   unit/ localization/ gameplay/ integration/ + run_tests.gd
 tools/                   run_tests.sh, validate_patterns.gd, screenshots.gd, world_shots.gd, benchmark.gd,
-                         render_stats.gd, seasonal_shots.gd, export_icons.gd, render_brand.gd, build_web_preview.py
+                         render_stats.gd, seasonal_shots.gd, render_music.gd, export_icons.gd, render_brand.gd, build_web_preview.py
 docs/                    TEST_REPORT, ADS, DESIGN_SYSTEM, STORE_LISTING, PRIVACY_POLICY (+html),
                          RELEASE_CHECKLIST, screenshots/, store/
 ```
@@ -127,5 +128,5 @@ Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung g
 
 ## Tài nguyên & giấy phép
 - Font **Baloo 2** và **Nunito** – SIL Open Font License (`assets/fonts/OFL.txt`).
-- Toàn bộ nhạc và SFX được tổng hợp bằng code (`AudioManager`) — không dùng âm thanh bên thứ ba.
+- Toàn bộ nhạc và SFX được tổng hợp bằng code (`AudioManager`) — không dùng âm thanh bên thứ ba. Nhạc nền 7 thế giới được tổng hợp trước bằng `tools/render_music.gd` vào `assets/audio/music/` (chạy lại công cụ này nếu đổi mục `music` trong worlds.json).
 - Không dùng hình ảnh bên thứ ba.

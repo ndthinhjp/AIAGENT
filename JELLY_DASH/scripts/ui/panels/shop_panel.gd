@@ -77,6 +77,7 @@ func _ready() -> void:
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size = Vector2(0, 196)
 	right.add_child(scroll)
+	TouchScroller.attach(scroll)
 	_grid = UiKit.hbox(DesignTokens.SPACE_M)
 	_grid.alignment = BoxContainer.ALIGNMENT_CENTER
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL

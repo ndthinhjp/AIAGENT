@@ -21,6 +21,7 @@ func _ready() -> void:
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.custom_minimum_size = Vector2(1080, 340)
 	content.add_child(_scroll)
+	TouchScroller.attach(_scroll)
 	_row = UiKit.hbox(DesignTokens.SPACE_M)
 	_scroll.add_child(_row)
 	var hint := UiKit.label("WORLD_HINT", "CaptionLabel")

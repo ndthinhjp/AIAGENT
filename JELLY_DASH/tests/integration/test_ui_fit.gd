@@ -96,6 +96,116 @@ func test_home_panels_fit_both_languages() -> void:
 	_cleanup()
 
 
+func _scroller_of(s: ScrollContainer) -> TouchScroller:
+	for c in s.get_children(true):
+		if c is TouchScroller:
+			return c
+	return null
+
+
+func _mouse(t: TouchScroller, pos: Vector2, pressed: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.position = pos
+	e.global_position = pos
+	t._gui_input(e)
+
+
+func _motion(t: TouchScroller, pos: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	t._gui_input(e)
+
+
+## 0.7.3: on phones the world cards (Buttons) swallowed the touch, so the list
+## could not be swiped. A swipe over the cards must scroll without choosing a
+## world; a tap must still choose the card under the finger.
+func test_world_list_swipes_and_taps() -> void:
+	_prepare_save()
+	var home: HomeScreen = HOME.instantiate()
+	var vp := _host(home)
+	await frames(2)
+	var wp: WorldPanel = home._worlds
+	wp.open()
+	await frames(3)
+	var scroll: ScrollContainer = wp._scroll
+	var ts := _scroller_of(scroll)
+	check(ts != null, "world list has a TouchScroller")
+	if ts == null:
+		vp.queue_free()
+		_cleanup()
+		return
+	# It must cover the whole list, or real touches miss it (first 0.7.3 try).
+	check(ts.get_global_rect().is_equal_approx(scroll.get_global_rect()), "overlay covers the list %s vs %s" % [ts.get_global_rect(), scroll.get_global_rect()])
+	var chosen: Array = []
+	wp.world_selected.connect(func(id): chosen.append(id))
+	scroll.scroll_horizontal = 0
+	await frames(1)
+	var r := scroll.get_global_rect()
+	var max_scroll := scroll.get_h_scroll_bar().max_value - scroll.get_h_scroll_bar().page
+	check(max_scroll > 0, "world list is wider than the view (%d)" % max_scroll)
+	# Swipe left by 300 px across the cards.
+	var p := r.get_center()
+	_mouse(ts, p, true)
+	for i in range(1, 11):
+		_motion(ts, p - Vector2(30 * i, 0))
+	_mouse(ts, p - Vector2(300, 0), false)
+	check(scroll.scroll_horizontal >= 250, "swipe scrolls the list (%d)" % scroll.scroll_horizontal)
+	check(chosen.is_empty(), "swipe does not choose a world")
+	# Swipe back to the start.
+	ts._velocity = 0.0
+	_mouse(ts, p, true)
+	_motion(ts, p + Vector2(200, 0))
+	_motion(ts, p + Vector2(600, 0))
+	_mouse(ts, p + Vector2(600, 0), false)
+	check_eq(scroll.scroll_horizontal, 0, "swipe right clamps at the start")
+	ts.set_process(false)
+	# A tiny wobble is still a tap: it chooses the card under the finger.
+	var id := SaveManager.get_playable_world()
+	var card := wp._row.get_child(WorldPanel.display_order().find(id)) as Control
+	var c := card.get_global_rect().get_center()
+	check(ts.button_at(c) == card, "tap hit-tests the card")
+	_mouse(ts, c, true)
+	_motion(ts, c + Vector2(5, 3))
+	_mouse(ts, c + Vector2(5, 3), false)
+	check_eq(chosen, [id], "tap chooses the card under the finger")
+	# Mouse wheel still scrolls on desktop.
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	e.pressed = true
+	var before := scroll.scroll_horizontal
+	ts._gui_input(e)
+	check(scroll.scroll_horizontal > before, "wheel scrolls")
+	wp.close()
+	vp.queue_free()
+	_cleanup()
+
+
+## Every list a player may need to swipe has the overlay.
+func test_all_scroll_lists_are_swipeable() -> void:
+	_prepare_save()
+	var home: HomeScreen = HOME.instantiate()
+	var vp := _host(home)
+	await frames(2)
+	for p in [home._worlds, home._shop, home._events, home._achievements]:
+		var found := 0
+		var missing := 0
+		var stack: Array = [p]
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			stack.append_array(n.get_children(true))
+			if n is ScrollContainer:
+				if _scroller_of(n) != null:
+					found += 1
+				else:
+					missing += 1
+		check(found > 0 and missing == 0, "%s: every scroll list swipeable (%d/%d)" % [p.name, found, found + missing])
+	vp.queue_free()
+	_cleanup()
+
+
 func test_game_panels_fit_both_languages() -> void:
 	_prepare_save()
 	var lm = tree.root.get_node("LanguageManager")

@@ -20,6 +20,7 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_deadzone = 12
 	content.add_child(_scroll)
+	TouchScroller.attach(_scroll)
 	_list = UiKit.vbox(DesignTokens.SPACE_S)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_list)

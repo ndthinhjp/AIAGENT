@@ -4,7 +4,7 @@
 
 Game mobile 2D casual arcade (endless runner, side-scrolling, landscape, một ngón tay) — Godot 4.5 / GDScript, Android & iOS, song ngữ Tiếng Việt / English.
 
-> Trạng thái **0.7.2 — map sự kiện đang mở hiện đầu danh sách chọn thế giới; sửa lỗi bản release bị đóng trên điện thoại (đã thử trên Galaxy S26 Ultra); 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
+> Trạng thái **0.7.3 — vuốt để cuộn danh sách chọn map (và shop, sự kiện, thành tựu) trên điện thoại; map sự kiện đang mở hiện đầu danh sách chọn thế giới; sửa lỗi bản release bị đóng trên điện thoại (đã thử trên Galaxy S26 Ultra); 7 thế giới (thêm 2 map sự kiện mùa: Giáng Sinh và Tết Nguyên Đán); Phase 1–5 xong phần làm được trong repo, đã kiểm thử tự động; AdMob đã tích hợp và build được APK/AAB qua Gradle** (xem `docs/TEST_REPORT.md`, `docs/ADS.md`, mục *Sự kiện mùa* bên dưới).
 > **Chưa phát hành**: chưa thử trên máy thật, chưa build iOS (cần macOS), chưa nộp store. Các bước còn lại: `docs/RELEASE_CHECKLIST.md`.
 
 ![Home](docs/screenshots/01_home_vi.png)

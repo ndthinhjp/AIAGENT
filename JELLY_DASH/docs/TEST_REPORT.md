@@ -2,6 +2,14 @@
 
 Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
 
+## 0d. 0.7.3 — Vuốt để cuộn danh sách trên điện thoại
+
+- Lỗi: trên điện thoại không kéo được danh sách chọn map (thẻ map là nút, nút "nuốt" cú chạm nên danh sách không nhận thao tác kéo; thanh cuộn quá mảnh).
+- Sửa: lớp phủ `TouchScroller` trên danh sách — kéo > 14 px là cuộn (có quán tính), chạm rồi nhả tại chỗ là chọn thẻ dưới ngón tay. Áp dụng cho chọn map, shop, sự kiện, thành tựu.
+- Kiểm thử tự động: `test_world_list_swipes_and_taps`, `test_all_scroll_lists_are_swipeable` — 91 tests / 3.088 checks + 105 UI checks, 0 lỗi.
+- Kiểm thử thủ công bằng sự kiện chạm thật (`InputEventScreenTouch`/`ScreenDrag`) qua viewport dưới Xvfb: vuốt cuộn 356 px không chọn nhầm; chạm chọn đúng 1 map. Lần thử đầu phát hiện lớp phủ có kích thước 0 (container đặt lại kích thước) — đã sửa và thêm check.
+- **Chưa thử trên điện thoại thật.**
+
 ## 0c. 0.7.1 — Lỗi bản release bị đóng trên điện thoại
 
 | Bước | Kết quả |

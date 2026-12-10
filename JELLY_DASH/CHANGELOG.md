@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.3] – 2026-12-10 — Swipe to scroll lists on phones
+
+> Not released. Tested automatically (including real touch events sent through the engine); **not yet run on a physical device.**
+
+### Fixed
+- **World select could not be swiped on phones**, so maps past the first few could not be reached: every world card is a button, the button took the touch, and the list under it never saw the drag (the scrollbar alone is too thin to grab with a finger). New `TouchScroller` overlay (`scripts/ui/touch_scroller.gd`) sits on top of a list and decides per touch: moved more than 14 px → swipe the list (with a short fling); lifted without moving → tap the card under the finger. Mouse wheel still scrolls on desktop.
+- Same overlay on the other scrolling lists: shop skin tiles, event rewards, achievements.
+
+### Changed
+- Version 0.7.3 / code 10.
+
+### Tests
+- `test_world_list_swipes_and_taps` (swipe scrolls and chooses nothing, swipe back clamps at the start, a small wobble still counts as a tap and chooses the card under it, the wheel scrolls, the overlay covers the whole list) and `test_all_scroll_lists_are_swipeable`. Also checked by hand with real `InputEventScreenTouch`/`ScreenDrag` events through the viewport under Xvfb: swipe scrolled 356 px with no pick, tap picked exactly one world. 91 tests / 3,088 checks + 105 UI checks, 0 failed.
+
 ## [0.7.2] – 2026-12-10 — Running event first in world select
 
 ### Changed

@@ -10,11 +10,17 @@ extends Control
 ##   * released without moving      -> it is a tap: press the button under it.
 ## Touch arrives as emulated mouse events (Godot's default), so only mouse
 ## events are handled and nothing is counted twice.
+## Horizontal lists also get round ‹ › arrows at the edges while there is more
+## to see in that direction: they show there is more, and a tap on one pages
+## the list (a fallback if a swipe is not obvious to the player).
 
 const DRAG_SLOP := 14.0
 const WHEEL_STEP := 90.0
 const FRICTION := 0.02  # velocity left after one second of coasting
 const MIN_FLING := 40.0
+const ARROW_R := 26.0
+const ARROW_ZONE := 64.0  # width of the tappable strip at each edge
+const PAGE := 0.8  # an arrow tap scrolls this much of the visible width
 
 var target: ScrollContainer
 var horizontal := true
@@ -27,6 +33,8 @@ var _last_pos := Vector2.ZERO
 var _last_time := 0.0
 var _velocity := 0.0
 var _pressed_btn: BaseButton = null
+var _arrow := 0  # -1 / +1 while a press started on an arrow
+var _page_tween: Tween
 
 
 ## Puts a TouchScroller over `scroll` and returns it.
@@ -44,6 +52,10 @@ static func attach(scroll: ScrollContainer) -> TouchScroller:
 	scroll.resized.connect(t._fit)
 	scroll.sort_children.connect(t._fit.call_deferred)
 	t._fit()
+	if t.horizontal:
+		var bar := scroll.get_h_scroll_bar()
+		bar.changed.connect(t.queue_redraw)
+		bar.value_changed.connect(func(_v): t.queue_redraw())
 	return t
 
 
@@ -89,8 +101,10 @@ func _press(pos: Vector2) -> void:
 	_last_pos = pos
 	_last_time = Time.get_ticks_msec() / 1000.0
 	_start_scroll = _get_scroll()
-	_pressed_btn = button_at(pos)
+	_arrow = arrow_at(get_global_transform().affine_inverse() * pos)
+	_pressed_btn = null if _arrow != 0 else button_at(pos)
 	_feedback(_pressed_btn, true)
+	queue_redraw()
 
 
 func _move(pos: Vector2) -> void:
@@ -99,6 +113,8 @@ func _move(pos: Vector2) -> void:
 		_dragging = true
 		_feedback(_pressed_btn, false)
 		_pressed_btn = null
+		_arrow = 0
+		queue_redraw()
 	if _dragging:
 		_set_scroll(_start_scroll - d)
 		var now := Time.get_ticks_msec() / 1000.0
@@ -120,6 +136,13 @@ func _release(pos: Vector2) -> void:
 			_velocity = 0.0
 		if absf(_velocity) > MIN_FLING:
 			set_process(true)
+		return
+	if _arrow != 0:
+		var dir := _arrow
+		_arrow = 0
+		queue_redraw()
+		if dir == arrow_at(get_global_transform().affine_inverse() * pos):
+			page(dir)
 		return
 	var btn := _pressed_btn
 	_feedback(btn, false)
@@ -180,3 +203,52 @@ func _set_scroll(value: float) -> void:
 		target.scroll_horizontal = int(round(value))
 	else:
 		target.scroll_vertical = int(round(value))
+
+
+func max_scroll() -> float:
+	var bar: ScrollBar = target.get_h_scroll_bar() if horizontal else target.get_v_scroll_bar()
+	return maxf(0.0, bar.max_value - bar.page)
+
+
+## Which edge arrow is shown at `local` (-1 left, +1 right, 0 none).
+func arrow_at(local: Vector2) -> int:
+	if not horizontal or local.y < 0 or local.y > size.y:
+		return 0
+	if local.x >= 0 and local.x <= ARROW_ZONE and _get_scroll() > 0.5:
+		return -1
+	if local.x <= size.x and local.x >= size.x - ARROW_ZONE and _get_scroll() < max_scroll() - 0.5:
+		return 1
+	return 0
+
+
+## Scrolls one page left (-1) or right (+1), smoothly.
+func page(dir: int) -> void:
+	_velocity = 0.0
+	set_process(false)
+	var to := clampf(_get_scroll() + dir * size.x * PAGE, 0.0, max_scroll())
+	if _page_tween:
+		_page_tween.kill()
+	AudioManager.play("click", 0.05)
+	_page_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_page_tween.tween_method(_set_scroll, _get_scroll(), to, 0.28)
+
+
+func _draw() -> void:
+	if not horizontal or target == null:
+		return
+	var y := size.y * 0.5
+	if _get_scroll() > 0.5:
+		_draw_arrow(Vector2(ARROW_R + 4, y), -1)
+	if _get_scroll() < max_scroll() - 0.5:
+		_draw_arrow(Vector2(size.x - ARROW_R - 4, y), 1)
+
+
+func _draw_arrow(c: Vector2, dir: int) -> void:
+	var pressed := _arrow == dir and _down
+	var r := ARROW_R * (0.92 if pressed else 1.0)
+	draw_circle(c + Vector2(0, 4), r, Color(0, 0, 0, 0.18))
+	draw_circle(c, r, DesignTokens.JELLY_PINK.darkened(0.15) if pressed else DesignTokens.JELLY_PINK)
+	draw_arc(c, r, 0, TAU, 32, DesignTokens.WHITE, 4.0, true)
+	var s := r * 0.36
+	var pts := PackedVector2Array([c + Vector2(-s * 0.5 * dir, -s), c + Vector2(s * 0.6 * dir, 0), c + Vector2(-s * 0.5 * dir, s)])
+	draw_polyline(pts, DesignTokens.WHITE, 6.0, true)

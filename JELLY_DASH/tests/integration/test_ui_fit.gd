@@ -171,7 +171,26 @@ func test_world_list_swipes_and_taps() -> void:
 	_motion(ts, c + Vector2(5, 3))
 	_mouse(ts, c + Vector2(5, 3), false)
 	check_eq(chosen, [id], "tap chooses the card under the finger")
+	# Edge arrows: only where there is more to see; a tap pages, chooses nothing.
+	ts._page_tween = null
+	scroll.scroll_horizontal = 0
+	await frames(1)
+	check_eq(ts.arrow_at(Vector2(10, ts.size.y / 2)), 0, "no left arrow at the start")
+	check_eq(ts.arrow_at(Vector2(ts.size.x - 10, ts.size.y / 2)), 1, "right arrow while more is hidden")
+	var right_arrow := ts.get_global_transform() * Vector2(ts.size.x - 30, ts.size.y / 2)
+	chosen.clear()
+	_mouse(ts, right_arrow, true)
+	_mouse(ts, right_arrow, false)
+	await tree.create_timer(0.45).timeout
+	var want := minf(ts.size.x * TouchScroller.PAGE, ts.max_scroll())
+	check_near(scroll.scroll_horizontal, want, 2.0, "right arrow pages the list (%d of %d)" % [scroll.scroll_horizontal, want])
+	check(chosen.is_empty(), "arrow tap chooses no world")
+	check_eq(ts.arrow_at(Vector2(10, ts.size.y / 2)), -1, "left arrow once scrolled")
+	scroll.scroll_horizontal = int(ts.max_scroll())
+	await frames(1)
+	check_eq(ts.arrow_at(Vector2(ts.size.x - 10, ts.size.y / 2)), 0, "no right arrow at the end")
 	# Mouse wheel still scrolls on desktop.
+	scroll.scroll_horizontal = 0
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_WHEEL_DOWN
 	e.pressed = true
@@ -179,6 +198,43 @@ func test_world_list_swipes_and_taps() -> void:
 	ts._gui_input(e)
 	check(scroll.scroll_horizontal > before, "wheel scrolls")
 	wp.close()
+	vp.queue_free()
+	_cleanup()
+
+
+## The shop's seasonal group (8 skins) is wider than the view: swipe and the
+## right arrow must both reveal the hidden tiles.
+func test_shop_tiles_swipe_and_page() -> void:
+	_prepare_save()
+	var home: HomeScreen = HOME.instantiate()
+	var vp := _host(home)
+	await frames(2)
+	var shop: ShopPanel = home._shop
+	shop.open()
+	shop._show_group("seasonal")
+	await frames(3)
+	var scroll := shop._grid.get_parent() as ScrollContainer
+	var ts := _scroller_of(scroll)
+	check(ts != null and ts.max_scroll() > 0, "seasonal tiles overflow and are swipeable")
+	if ts != null:
+		scroll.scroll_horizontal = 0
+		var p := scroll.get_global_rect().get_center()
+		_mouse(ts, p, true)
+		_motion(ts, p - Vector2(100, 0))
+		_motion(ts, p - Vector2(200, 0))
+		_mouse(ts, p - Vector2(200, 0), false)
+		check(scroll.scroll_horizontal >= 150, "swipe scrolls the shop tiles (%d)" % scroll.scroll_horizontal)
+		ts.set_process(false)
+		scroll.scroll_horizontal = 0
+		await frames(1)
+		var preview_before := shop._preview_id
+		var arrow := ts.get_global_transform() * Vector2(ts.size.x - 30, ts.size.y / 2)
+		_mouse(ts, arrow, true)
+		_mouse(ts, arrow, false)
+		await tree.create_timer(0.45).timeout
+		check(scroll.scroll_horizontal > 0, "right arrow pages the shop tiles (%d)" % scroll.scroll_horizontal)
+		check_eq(shop._preview_id, preview_before, "arrow tap previews no skin")
+	shop.close()
 	vp.queue_free()
 	_cleanup()
 

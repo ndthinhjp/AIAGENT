@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.4] – 2026-12-10 — Page arrows on horizontal lists
+
+> Not released. Tested automatically; **not yet run on a physical device.**
+
+### Added
+- Round ‹ › arrows at the edges of horizontal lists (world select, shop skin tiles) while more items are hidden in that direction; a tap on an arrow scrolls one page (80% of the visible width) smoothly and never selects the card under it. They make it clear there are more maps/skins and give a way to reach them besides swiping.
+
+### Checked
+- Shop swipe (already added in 0.7.3) re-checked with real touch events at the phone's aspect ratio (2340×1080 window → 1560×720 view): the seasonal group (8 skins) scrolls on swipe. The other groups have 4 skins and fit without scrolling.
+
+### Changed
+- Version 0.7.4 / code 11.
+
+### Tests
+- World list: arrows only where there is more to see, arrow tap pages and chooses nothing. New `test_shop_tiles_swipe_and_page`. 92 tests / 3,098 checks + 115 UI checks, 0 failed.
+
 ## [0.7.3] – 2026-12-10 — Swipe to scroll lists on phones
 
 > Not released. Tested automatically (including real touch events sent through the engine); **not yet run on a physical device.**

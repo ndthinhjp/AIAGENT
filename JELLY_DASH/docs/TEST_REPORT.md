@@ -2,6 +2,12 @@
 
 Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
 
+## 0e. 0.7.4 — Mũi tên lật trang (chọn map, cửa hàng)
+
+- Thêm mũi tên ‹ › ở mép danh sách ngang khi còn mục bị khuất; chạm để lật một trang, không chọn nhầm thẻ.
+- Kiểm tra lại vuốt trong cửa hàng bằng sự kiện chạm thật ở tỉ lệ màn hình điện thoại (cửa sổ 2340×1080): nhóm Lễ hội (8 skin) cuộn được; các nhóm khác có 4 skin, vừa khung, không cần cuộn.
+- Tự động: 92 tests / 3.098 checks + 115 UI checks, 0 lỗi. **Chưa thử trên điện thoại thật.**
+
 ## 0d. 0.7.3 — Vuốt để cuộn danh sách trên điện thoại
 
 - Lỗi: trên điện thoại không kéo được danh sách chọn map (thẻ map là nút, nút "nuốt" cú chạm nên danh sách không nhận thao tác kéo; thanh cuộn quá mảnh).

@@ -1,0 +1,7 @@
+{
+	"version": 1,
+	"_doc": "Online (global) leaderboard. provider: auto (Google Play Games if its Android plugin is in the build, otherwise none) | play_games | mock | none. leaderboard_id comes from Play Console > Play Games Services > Leaderboards (not secret). The Play Games *game id* goes into the Android export presets (godot_play_game_services/game_id) when the GodotPlayGameServices editor plugin is enabled; see docs/ONLINE_LEADERBOARD.md.",
+	"provider": "auto",
+	"leaderboard_id": "",
+	"top_count": 10
+}

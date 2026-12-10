@@ -3,7 +3,8 @@ extends TestCase
 
 var strings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/translations/translations.json")).strings
 ## UPPER_SNAKE literals in code that are NOT translation keys.
-const NOT_KEYS := ["JELLY", "DASH", "BRAND_TOP", "BRAND_BOTTOM"]
+const NOT_KEYS := ["JELLY", "DASH", "BRAND_TOP", "BRAND_BOTTOM",
+		"TIME_SPAN_ALL_TIME", "COLLECTION_PUBLIC"]  # Play Games JSON enum names
 
 
 func test_every_key_has_both_languages() -> void:

@@ -386,6 +386,7 @@ func _finish_run() -> void:
 	elif SaveManager.last_rank > 1:
 		notice = LanguageManager.text("NOTICE_RECORD_RANK", {"value": SaveManager.last_rank})
 	game_over.set_notice(notice)
+	OnlineScores.report_run(score)
 	if not _run_reported:
 		_run_reported = true
 		AdsManager.notify_run_finished()

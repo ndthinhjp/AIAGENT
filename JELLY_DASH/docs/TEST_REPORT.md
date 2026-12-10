@@ -2,6 +2,12 @@
 
 Ngày: 2026-12-09 · Engine: Godot 4.5.1-stable (0.6.0 trở đi; 0.5.0 trở về trước: 4.3-stable) · Môi trường: Linux headless + Xvfb (Chromium cho bản Web)
 
+## 0g. Chưa phát hành — Bảng xếp hạng toàn cầu (Google Play Games)
+
+- Tự động: 99 tests / 3.305 checks + 185 UI checks, 0 lỗi (luồng đăng nhập/gửi điểm/tải bảng bằng provider giả lập, phân tích JSON của plugin kể cả dữ liệu hỏng, giao diện tab Toàn cầu cả hai ngôn ngữ).
+- Build thử trên bản sao dự án, bật plugin với Game ID giả: APK build + ký OK, manifest có `games.APP_ID` và plugin `GodotPlayGameServices`, lớp Kotlin của plugin có trong dex; bộ test vẫn qua (trừ đúng một check về ID rỗng, đã sửa để không phụ thuộc ID).
+- **Chưa thử**: đăng nhập, gửi điểm, tải bảng với máy chủ Google thật — cần Game ID/Leaderboard ID thật, tài khoản tester và điện thoại.
+
 ## 0f. 0.8.0 — Tên người chơi + bảng Kỷ lục
 
 - Tự động: 95 tests / 3.220 checks + 163 UI checks, 0 lỗi. Mới: làm sạch tên (khoảng trắng, ký tự điều khiển/zero-width, giới hạn 12, giữ dấu tiếng Việt), bảng top 10 (thứ tự, giới hạn, bỏ điểm 0, bỏ lượt dưới hạng 10, hồi sinh chỉ một dòng, đổi tên không sửa lượt cũ, dữ liệu bị sửa tay), giao diện (thẻ tên Home, hỏi tên một lần sau lượt đầu, bảng đặt tên, bảng Kỷ lục 10 dòng vừa khung 1280×720 cả hai ngôn ngữ, thẻ tên nằm trên đầu nhân vật khi chạy).

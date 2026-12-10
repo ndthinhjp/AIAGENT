@@ -43,6 +43,8 @@ godot --headless --path . --export-release "Android Release" export/android/Jell
 apksigner verify --print-certs export/android/JellyDash-release.apk
 ```
 
+| ⬜ | **Play Games Services** (bảng xếp hạng toàn cầu): chốt package name trước, tạo dự án Play Games + OAuth client (SHA-1 của upload key và khóa Play App Signing), tạo bảng xếp hạng, thêm tester, gửi Game ID + Leaderboard ID để bật plugin; thử đăng nhập/gửi điểm trên máy thật; xuất bản cấu hình Play Games khi phát hành | xem `docs/ONLINE_LEADERBOARD.md` |
+
 ## C. iOS
 | | Mục | Ghi chú |
 |---|---|---|

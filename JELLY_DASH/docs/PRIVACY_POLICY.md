@@ -32,6 +32,9 @@ Google có thể thu thập và xử lý dữ liệu như **mã nhận dạng qu
 
 Cách Google sử dụng dữ liệu: https://policies.google.com/technologies/partner-sites · Chính sách quyền riêng tư của Google: https://policies.google.com/privacy
 
+### 2b. Bảng xếp hạng toàn cầu (Google Play Games, tùy chọn)
+Trên Android, bạn có thể đăng nhập **Google Play Games** để xem bảng xếp hạng toàn cầu. Khi đó, Google xử lý tài khoản Play Games của bạn và **điểm cao nhất** bạn đạt được; **tên và ảnh hồ sơ Play Games** của bạn hiện công khai trên bảng xếp hạng cùng điểm số. Trò chơi chỉ gửi điểm số — tên bạn tự đặt trong game và các dữ liệu khác không được gửi đi. Không đăng nhập thì không có gì được gửi. Bạn quản lý hồ sơ và chế độ hiển thị trong ứng dụng/cài đặt Google Play Games. Chính sách của Google: https://policies.google.com/privacy
+
 ### 3. Trẻ em
 Trò chơi không nhắm tới trẻ em dưới 13 tuổi và chúng tôi không cố ý thu thập dữ liệu cá nhân của trẻ em. Nếu bạn là phụ huynh và có thắc mắc, hãy liên hệ với chúng tôi.
 
@@ -69,6 +72,9 @@ Google may collect and process data such as your device's **advertising identifi
 - You can also reset or limit your advertising ID in your phone's system settings.
 
 How Google uses data: https://policies.google.com/technologies/partner-sites · Google Privacy Policy: https://policies.google.com/privacy
+
+### 2b. Global leaderboard (Google Play Games, optional)
+On Android you can sign in to **Google Play Games** to see the global leaderboard. Google then processes your Play Games account and your **best score**; your **Play Games profile name and picture** appear publicly on the leaderboard next to your score. The game sends only the score — the name you type in the game and other data are not sent. Nothing is sent unless you sign in. You manage your profile and visibility in the Google Play Games app/settings. Google's policy: https://policies.google.com/privacy
 
 ### 3. Children
 The game is not directed at children under 13 and we do not knowingly collect personal data from children. Parents with questions can contact us.

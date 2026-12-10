@@ -320,6 +320,61 @@ func test_name_tag_and_records() -> void:
 	_cleanup()
 
 
+## Global tab (mock Play Games): hidden when off; sign-in, rows, own rank.
+func test_records_global_tab() -> void:
+	_prepare_save()
+	var os = tree.root.get_node("OnlineScores")
+	var home: HomeScreen = HOME.instantiate()
+	var vp := _host(home)
+	await frames(2)
+	var rp: RecordsPanel = home._records
+	rp.open()
+	await frames(2)
+	check(not rp._tabs_row.visible, "no tabs when the global board is off")
+	rp.close()
+	os.config.leaderboard_id = "test_board"
+	tree.root.get_node("SaveManager").data.best_score = 3000
+	var m := MockOnlineProvider.new()
+	m.player_name = "Me"
+	for i in 14:
+		m.board.append({"name": "Player %d" % (i + 1), "score": 20000 - i * 1000})
+	os.use_provider(m)
+	for lang in ["vi", "en"]:
+		tree.root.get_node("LanguageManager").set_language(lang, false)
+		rp.open()
+		await frames(2)
+		check(rp._tabs_row.visible, "tabs shown [%s]" % lang)
+		rp.show_tab("global")
+		await frames(2)
+		if not os.is_signed_in():
+			check(rp._online_btn.visible, "sign-in button [%s]" % lang)
+			_fits(rp, "records global signed out [%s]" % lang)
+			_no_raw_keys(rp, "records global signed out [%s]" % lang)
+			rp._on_online_btn()
+			sm_submit_check(m)
+			await frames(2)
+		check_eq(os.board, os.Board.LOADED, "loaded after sign-in [%s]" % lang)
+		await frames(2)
+		var rows := rp._list.get_children().filter(func(c): return c is PanelContainer and not c.is_queued_for_deletion())
+		check_eq(rows.size(), 11, "top 10 + my row [%s]" % lang)
+		check_eq(int(rows[-1].get_meta("rank", 0)) if rows.size() > 0 else 0, 15, "my rank outside the top is shown [%s]" % lang)
+		_fits(rp, "records global [%s]" % lang)
+		_no_raw_keys(rp, "records global [%s]" % lang)
+		rp.show_tab("local")
+		await frames(1)
+		check(rp._edit.visible and not rp._online_btn.visible, "local tab buttons [%s]" % lang)
+		rp.close()
+	os.config = os.load_config()
+	os.use_provider(PlayGamesProvider.new())
+	tree.root.get_node("SaveManager").data.best_score = 0
+	vp.queue_free()
+	_cleanup()
+
+
+func sm_submit_check(m: MockOnlineProvider) -> void:
+	check(m.signed_in, "mock signed in by the button")
+
+
 func test_game_panels_fit_both_languages() -> void:
 	_prepare_save()
 	var lm = tree.root.get_node("LanguageManager")

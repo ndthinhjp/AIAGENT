@@ -209,6 +209,19 @@
 		"RECORDS_NO_NAME": {"vi": "Jelly", "en": "Jelly"},
 		"RECORDS_EDIT_NAME": {"vi": "Đổi tên", "en": "Change name"},
 		"RECORDS_LAST_RUN": {"vi": "Lượt vừa chơi", "en": "Last run"},
-		"NOTICE_RECORD_RANK": {"vi": "Vào bảng Kỷ lục: hạng #{value}!", "en": "On the Records board: rank #{value}!"}
+		"NOTICE_RECORD_RANK": {"vi": "Vào bảng Kỷ lục: hạng #{value}!", "en": "On the Records board: rank #{value}!"},
+		"RECORDS_TAB_LOCAL": {"vi": "Trên máy", "en": "This device"},
+		"RECORDS_TAB_GLOBAL": {"vi": "Toàn cầu", "en": "Global"},
+		"RECORDS_GLOBAL_SUBTITLE": {"vi": "Người chơi khắp nơi · tên theo hồ sơ Google Play Games", "en": "Players everywhere · names from Google Play Games profiles"},
+		"ONLINE_SIGN_IN": {"vi": "Đăng nhập Play Games", "en": "Sign in to Play Games"},
+		"ONLINE_SIGNED_OUT": {"vi": "Đăng nhập Google Play Games để gửi điểm và xem bảng xếp hạng của mọi người.", "en": "Sign in to Google Play Games to post your score and see everyone's ranking."},
+		"ONLINE_SIGNING_IN": {"vi": "Đang đăng nhập…", "en": "Signing in…"},
+		"ONLINE_LOADING": {"vi": "Đang tải bảng xếp hạng…", "en": "Loading the leaderboard…"},
+		"ONLINE_FAILED": {"vi": "Chưa tải được bảng xếp hạng. Kiểm tra mạng rồi thử lại nhé.", "en": "Couldn't load the leaderboard. Check your connection and try again."},
+		"ONLINE_RETRY": {"vi": "Thử lại", "en": "Try again"},
+		"ONLINE_OPEN_PLAY": {"vi": "Mở trong Google Play", "en": "Open in Google Play"},
+		"ONLINE_EMPTY": {"vi": "Chưa có ai trên bảng — hãy là người đầu tiên!", "en": "Nobody on the board yet — be the first!"},
+		"ONLINE_YOU": {"vi": "Bạn", "en": "You"},
+		"ONLINE_UNAVAILABLE": {"vi": "Bảng xếp hạng toàn cầu chưa sẵn sàng trên thiết bị này.", "en": "The global leaderboard isn't available on this device."}
 	}
 }

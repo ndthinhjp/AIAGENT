@@ -33,6 +33,7 @@ SeasonalEvents="*res://scripts/events/seasonal_event_manager.gd"
 LanguageManager="*res://scripts/localization/language_manager.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
 AdsManager="*res://scripts/ads/ads_manager.gd"
+OnlineScores="*res://scripts/online/online_scores.gd"
 
 [display]
 

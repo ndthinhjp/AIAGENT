@@ -124,6 +124,12 @@ Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung g
 - **Kỷ lục** (nút bục vinh quang trên Home): 10 lượt điểm cao nhất **trên máy này** — huy chương vàng/bạc/đồng, tên lúc chơi, thế giới, quãng đường, ngày; lượt vừa chơi được tô viền hồng. Màn Game Over báo "Vào bảng Kỷ lục: hạng #N" (hạng 1 thì đã có ruy băng *Kỷ lục mới*). Lượt hồi sinh chỉ tính một dòng.
 - **Quyền riêng tư**: tên và kỷ lục chỉ nằm trong file save trên máy, không gửi đi đâu. Chưa có bảng xếp hạng online — nếu làm (ví dụ Google Play Games Services / Game Center) cần đăng ký dịch vụ trên Play Console/App Store Connect, cập nhật chính sách quyền riêng tư và khai báo Data safety.
 
+## Bảng xếp hạng toàn cầu (đang chờ ID Play Games)
+
+![Tab Toàn cầu (dữ liệu giả lập)](docs/screenshots/28_records_global_mock_vi.png)
+
+Bảng Kỷ lục có thêm tab **Toàn cầu** dùng **Google Play Games Services**: người chơi đăng nhập Play Games → điểm cao nhất được gửi lên, xem top 10 mọi thời đại và hạng của mình (kể cả ngoài top), nút mở màn hình bảng xếp hạng của Google. Tên trên bảng toàn cầu là tên hồ sơ Play Games; tên tự đặt trong game không rời máy. **Code + test đã xong nhưng tính năng đang tắt** cho tới khi chủ tài khoản tạo dự án Play Games và gửi Game ID + Leaderboard ID — các bước ở `docs/ONLINE_LEADERBOARD.md`. Ảnh trên dùng dữ liệu giả lập, không phải người chơi thật.
+
 ## Lộ trình
 
 | Phase | Nội dung | Trạng thái |
@@ -139,3 +145,4 @@ Hai thế giới đặc biệt, chỉ mở trong mùa sự kiện, dùng chung g
 - Font **Baloo 2** và **Nunito** – SIL Open Font License (`assets/fonts/OFL.txt`).
 - Toàn bộ nhạc và SFX được tổng hợp bằng code (`AudioManager`) — không dùng âm thanh bên thứ ba. Nhạc nền 7 thế giới được tổng hợp trước bằng `tools/render_music.gd` vào `assets/audio/music/` (chạy lại công cụ này nếu đổi mục `music` trong worlds.json).
 - Không dùng hình ảnh bên thứ ba.
+- Plugin **GodotPlayGameServices** v3.4.0 – MIT (`addons/GodotPlayGameServices/LICENSE`), dùng cho bảng xếp hạng toàn cầu.

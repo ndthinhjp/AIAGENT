@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased] — Global leaderboard (Google Play Games), switched off until IDs exist
+
+> Code and tests are done. The feature stays **off** in builds until the Play Games *Game ID* and *Leaderboard ID* are created in Play Console (steps in `docs/ONLINE_LEADERBOARD.md`); without them the Records board looks exactly like 0.8.0. Sign-in, score upload and loading the board **have not been tried against real Google servers or on a device** yet.
+
+### Added
+- `OnlineScores` autoload + `OnlineProvider` interface: `PlayGamesProvider` (talks to the GodotPlayGameServices Android singleton directly), `MockOnlineProvider` (tests/screenshots). Config `data/config/online_config.json` (`provider`, `leaderboard_id`, `top_count`).
+- Records board: tabs **This device / Global** (tabs only appear when the global board is available). Global tab: sign-in button, loading / failed (retry) / empty states, top 10 all-time public scores with medals, the player's own rank even outside the top, "Open in Google Play" (Google's own leaderboard screen). Names come from Play Games profiles; the in-game name is never uploaded.
+- Score upload: local best right after sign-in, then every run that beats it (Google keeps each player's best). Loads time out after 15 s.
+- `addons/GodotPlayGameServices` v3.4.0 (MIT) — plugin files added but **not enabled** (enabling it with an empty Game ID breaks the Gradle build). A build with the plugin enabled and a dummy Game ID was made in a scratch copy: APK built and signed, manifest has `com.google.android.gms.games.APP_ID` and the plugin entry, tests pass.
+- 13 new strings (vi/en). Privacy policy section 2b (Google Play Games); Data safety note; release checklist item; `docs/ONLINE_LEADERBOARD.md`.
+
+### Tests
+- `test_online.gd` (off without Play Games, Play Games JSON parsing incl. junk and failure, sign-in refused/accepted, best submitted on sign-in, only better runs submitted, board load, failed load), `test_records_global_tab` (tabs hidden when off; sign-in button, top 10 + own rank outside the top, fits 1280×720 in vi/en, no raw keys). 99 tests / 3,305 checks + 185 UI checks, 0 failed.
+
 ## [0.8.0] – 2026-12-10 — Player name above Jelly + Records board
 
 > Not released. Tested automatically and with screenshots; **not yet run on a physical device** (on-screen keyboard behaviour in particular).

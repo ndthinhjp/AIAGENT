@@ -34,7 +34,7 @@ func open() -> void:
 	super.open()
 	# Bring the selected world into view.
 	await get_tree().process_frame
-	var idx := WorldData.order().find(SaveManager.get_selected_world())
+	var idx := display_order().find(SaveManager.get_selected_world())
 	_scroll.scroll_horizontal = maxi(0, int(idx * (200 + DesignTokens.SPACE_M) - 440))
 
 
@@ -46,8 +46,26 @@ func close() -> void:
 func _rebuild() -> void:
 	for c in _row.get_children():
 		c.queue_free()
-	for id in WorldData.order():
-		_row.add_child(_card(String(id)))
+	for id in display_order():
+		_row.add_child(_card(id))
+
+
+## Card order: seasonal worlds whose event is open right now come first, so a
+## running event is seen at once; then the regular worlds; then the seasonal
+## worlds that are not open (with their opening date).
+static func display_order() -> Array[String]:
+	var open_now: Array[String] = []
+	var regular: Array[String] = []
+	var later: Array[String] = []
+	for w in WorldData.order():
+		var id := String(w)
+		if not WorldData.is_seasonal(id):
+			regular.append(id)
+		elif SaveManager.is_world_unlocked(id):
+			open_now.append(id)
+		else:
+			later.append(id)
+	return open_now + regular + later
 
 
 func _card(id: String) -> Control:

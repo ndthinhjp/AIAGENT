@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.2] – 2026-12-10 — Running event first in world select
+
+### Changed
+- World select: seasonal worlds whose event is open right now are shown **first**, so a running event (e.g. Merry Christmas in December) is visible without scrolling; regular worlds follow in their usual order, and seasonal worlds that are not open yet (with their opening date) stay at the end. The selected world is still scrolled into view.
+- Version 0.7.2 / code 9.
+
+### Tests
+- `test_world_select_puts_open_event_first` (in season and out of season). 89 tests / 3,075 checks + 92 UI checks, 0 failed.
+
 ## [0.7.1] – 2026-12-10 — Fix: release build closing on phones
 
 > Not released. The fix was confirmed by the user on a Galaxy S26 Ultra (diagnostic build 0.7.0-diagC).

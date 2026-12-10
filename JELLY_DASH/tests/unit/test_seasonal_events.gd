@@ -254,3 +254,25 @@ func test_game_in_event_world_counts_items() -> void:
 	for p in [sm.save_path, sm.backup_path()]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
+
+
+func test_world_select_puts_open_event_first() -> void:
+	var se = tree.root.get_node("SeasonalEvents")
+	var keep_now = se.debug_now
+	var keep_bias = se.debug_bias
+	var keep_cfg = se.config_override
+	se.debug_bias = 0
+	se.config_override = {}
+	se.debug_now = _t("2026-12-10T12:00:00")
+	var order: Array = WorldPanel.display_order()
+	check(order.size() == WorldData.order().size(), "every world has a card")
+	check(order[0] == "merry_christmas", "open Christmas event is the first card (%s)" % [order])
+	check(order[order.size() - 1] == "tet", "Tết (not open yet) stays last")
+	check(order[1] == "jelly_land", "regular worlds keep their order after it")
+	se.debug_now = _t("2027-03-15T12:00:00")
+	order = WorldPanel.display_order()
+	check(order[0] == "jelly_land", "out of season: regular worlds first")
+	check(order.slice(order.size() - 2) == ["merry_christmas", "tet"], "out of season: seasonal worlds at the end")
+	se.debug_now = keep_now
+	se.debug_bias = keep_bias
+	se.config_override = keep_cfg
